@@ -7,15 +7,27 @@
 }: {
   imports = [
     ./hyprland.nix
+    ./notification-forwarding.nix
     ./xdg.nix
     inputs.zen-browser.homeModules.default
   ];
 
   gtk.enable = true;
 
+  xdg.configFile."vite-plus/config.json".text = builtins.toJSON {
+    nodeShimMode = "system_first";
+    packageManagerShimModes = {
+      npm = "system_first";
+      pnpm = "system_first";
+      yarn = "system_first";
+      bun = "system_first";
+    };
+  };
+
   home = {
     username = "ethan";
     homeDirectory = "/home/ethan";
+    sessionPath = ["${config.home.homeDirectory}/.cache/.bun/bin"];
     stateVersion = "25.11";
 
     pointerCursor = {
@@ -33,6 +45,8 @@
       bun
       cargo
       celluloid
+      claude-desktop
+      codex
       discord
       fd
       gcc
@@ -47,13 +61,16 @@
       pnpm
       rustc
       tlrc
+      tuicr
       unzip
+      vibe
+      vite-plus
       zip
     ];
   };
 
   my = {
-    desktop.notificationForwarding.enable = true;
+    dictation.enable = true;
     graphics.enable = true;
     development = {
       enable = true;
@@ -71,7 +88,10 @@
       enable = true;
       enableFishIntegration = true;
     };
-    fish.shellAliases.pi = "nix develop ~/.config/nix#pi --command pi";
+    fish = {
+      shellAliases.pi = "nix develop ~/.config/nix#pi --command pi";
+      shellAbbrs.pic = "pi -e npm:@agent-sh/computer-use-linux";
+    };
     ghostty = {
       clearDefaultKeybinds = true;
       enable = true;
@@ -119,6 +139,7 @@
         wine = true;
       };
     };
+    noctalia.package = pkgs.noctalia;
     rmpc.enable = true;
     zen-browser = {
       enable = true;
@@ -144,6 +165,45 @@
       '';
     };
     mpdris2.enable = true;
+  };
+
+  systemd.user.services.herdr = {
+    Unit = {
+      Description = "Herdr graphical-session server";
+      After = ["graphical-session.target"];
+      PartOf = ["graphical-session.target"];
+    };
+    Service = {
+      Type = "exec";
+      ExecStart = let
+        herdr = lib.getExe config.programs.herdr.package;
+      in
+        lib.getExe (pkgs.writeShellApplication {
+          name = "herdr-session-server";
+          text = ''
+            server_running() {
+              ${herdr} status server --json | ${lib.getExe pkgs.jq} -e '.running == true' >/dev/null
+            }
+
+            if server_running; then
+              exit 0
+            fi
+
+            ${herdr} server || {
+              status=$?
+              if server_running; then
+                exit 0
+              fi
+              exit "$status"
+            }
+          '';
+        });
+      WorkingDirectory = config.home.homeDirectory;
+      Restart = "on-failure";
+      RestartSec = 3;
+      Slice = "app-graphical.slice";
+    };
+    Install.WantedBy = ["graphical-session.target"];
   };
 
   stylix.targets.zen-browser.profileNames = ["Default Profile"];

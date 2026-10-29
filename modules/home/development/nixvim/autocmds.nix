@@ -25,8 +25,8 @@ in {
       {
         event = "FileType";
         pattern = "markdown";
-        desc = "Wrap Markdown visually without inserting line breaks";
-        command = "setlocal textwidth=0 wrapmargin=0 wrap linebreak";
+        desc = "Keep Markdown wrapping visual only";
+        command = "setlocal textwidth=0";
       }
       # JSON syntax can conceal quote characters when conceallevel is enabled.
       {

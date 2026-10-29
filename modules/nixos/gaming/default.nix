@@ -18,7 +18,7 @@ in {
 
     environment.systemPackages = [
       pkgs.gamescope
-      pkgs.hidapi
+      pkgs.usbutils
     ];
 
     hardware = {
@@ -32,8 +32,13 @@ in {
       steam = {
         dedicatedServer.openFirewall = lib.mkDefault true;
         enable = lib.mkDefault true;
-        extest.enable = lib.mkDefault true;
+        extest.enable = lib.mkDefault false;
+        extraPackages = [pkgs.hidapi];
         localNetworkGameTransfers.openFirewall = lib.mkDefault true;
+        # The upstream extest option preloads the 32-bit library, but SteamRT3 is 64-bit.
+        package = lib.mkDefault (pkgs.steam.override {
+          extraEnv.LD_PRELOAD = "${pkgs.extest}/lib/libextest.so";
+        });
         remotePlay.openFirewall = lib.mkDefault true;
       };
     };

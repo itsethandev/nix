@@ -16,8 +16,8 @@
   ];
   gamingWindowRules = builtins.concatLists (
     map (pattern: [
-      "workspace special:gaming, match:initial_class ${pattern}"
-      "workspace special:gaming, match:initial_title ${pattern}"
+      "workspace 5, match:initial_class ${pattern}"
+      "workspace 5, match:initial_title ${pattern}"
       "fullscreen on, match:initial_class ${pattern}"
       "fullscreen on, match:initial_title ${pattern}"
     ])
@@ -38,8 +38,7 @@ in {
         "SUPER, mouse_down, exec, ${lib.getExe pkgs.hyprzoom} 0.8"
         "SUPER, mouse_up, exec, ${lib.getExe pkgs.hyprzoom} 1.25"
         "SUPER, mouse:274, exec, ${lib.getExe pkgs.hyprzoom} 0"
-        "SUPER, G, togglespecialworkspace, gaming"
-        "SUPER_CTRL, G, togglespecialworkspace, launchgame"
+        "SUPER, G, workspace, 5"
       ];
       monitor = [
         "DP-4,2560x1440@164.80,1920x-360,1"
@@ -56,7 +55,7 @@ in {
           "size (monitor_w*0.25) (monitor_h*0.25), match:initial_title ^Discord Popout$"
           "move (monitor_w-window_w-48) (monitor_h-window_h-48), match:initial_title ^Discord Popout$"
           # Steam
-          "workspace special:launchgame silent, match:initial_class ^steam$, match:initial_title negative:^Steam Input On-screen Keyboard$"
+          "workspace 5 silent, match:initial_class ^steam$, match:initial_title negative:^Steam Input On-screen Keyboard$"
           "workspace unset, match:initial_class ^steam$, match:initial_title ^Steam Input On-screen Keyboard$"
           "float on, match:initial_class ^steam$, match:initial_title ^Steam Input On-screen Keyboard$"
           "no_focus on, match:initial_class ^steam$, match:initial_title ^Steam Input On-screen Keyboard$"

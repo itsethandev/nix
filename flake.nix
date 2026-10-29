@@ -38,6 +38,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     zapp.url = "github:zsa/zapp";
+    its-skills = {
+      url = "github:ItsEthanDev/its-skills/experimental";
+      flake = false;
+    };
   };
 
   outputs = {
@@ -50,6 +54,7 @@
     pkgsFor = system:
       import nixpkgs {
         inherit system;
+        config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "claude-desktop";
         overlays = [self.overlays.default];
       };
   in {
@@ -87,6 +92,12 @@
       '';
 
       documentation = import ./checks/documentation.nix {inherit pkgs;};
+
+      neovim = import ./checks/neovim.nix {
+        inherit pkgs;
+        inherit (self.nixosConfigurations.turing.config.home-manager.users.ethan.programs.nixvim.build) initFile extraFiles;
+        neovim = self.nixosConfigurations.turing.config.home-manager.users.ethan.programs.nixvim.build.package;
+      };
 
       module-contracts = import ./checks {
         inherit home-manager inputs nixpkgs pkgs;

@@ -6,6 +6,7 @@ in {
     ./backup.nix
     ./hardware-configuration.nix
     ./networking.nix
+    ./samba.nix
   ];
 
   _module.args.primaryUser = user;
@@ -39,16 +40,30 @@ in {
   my = {
     desktop.enable = true;
     gaming.enable = true;
+    steamFrame = {
+      enable = true;
+      countryCode = "US";
+      adapterMacAddress = "9C:04:B6:88:D5:B9";
+    };
     hardware = {
       camera.droidcam.enable = true;
       zsa.enable = true;
     };
   };
 
-  nix.settings.experimental-features = [
-    "flakes"
-    "nix-command"
-  ];
+  nix = {
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 30d";
+      randomizedDelaySec = "45min";
+    };
+    optimise.automatic = true;
+    settings.experimental-features = [
+      "flakes"
+      "nix-command"
+    ];
+  };
 
   nixpkgs = {
     config.allowUnfree = true;
@@ -72,6 +87,10 @@ in {
       enable = true;
       enableVirtualCamera = true;
     };
+    ydotool = {
+      enable = true;
+      group = "input";
+    };
     zsh.enable = true;
   };
 
@@ -83,9 +102,13 @@ in {
 
   time.timeZone = "America/Denver";
 
+  virtualisation.docker.enable = true;
+
   users.users."${user}" = {
     isNormalUser = true;
     extraGroups = [
+      "docker"
+      "gamemode"
       "networkmanager"
       "wheel"
       "input"

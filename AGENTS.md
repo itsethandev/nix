@@ -46,9 +46,7 @@ Follow [PR-010](specs/constitution.md). At minimum:
 
 Before adding, importing, replacing, or experimentally changing a configured AI asset, read `specs/ai/evolution.md`, applicable directives, active trials, and capability specifications.
 
-Before modifying `static/ai/skills/preferences/`, read `specs/ai/skills/preferences.md` completely and preserve its documented design goals and boundaries.
-
-Before modifying `static/ai/skills/project-documentation/`, read `specs/ai/skills/project-documentation.md` completely and preserve its documented design goals and boundaries.
+When changing reusable skill behavior, work in [ItsSkills](https://github.com/ItsEthanDev/its-skills) and follow that repository's instructions. This repository owns the locked source input and Pi discovery configuration, not the skill implementations. Before updating the input, read the applicable AI directives and retained trials; preserve their accepted requirements.
 
 ## Sources
 

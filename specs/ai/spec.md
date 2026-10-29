@@ -47,7 +47,7 @@ A skill should provide a clear task boundary and disclose specialized detail pro
 
 ## Asset boundaries
 
-The configured assets under [`static/ai/`](../../static/ai/) realize this specification:
+Configured AI assets realize this specification. [`static/ai/`](../../static/ai/) owns separately managed instructions, agents, and prompts. [ItsSkills](https://github.com/ItsEthanDev/its-skills) owns reusable skill implementations and their design specifications; this repository owns their locked input and discovery configuration.
 
 - `AGENTS.md` and harness instructions own repository-specific operating procedures.
 - Skills own reusable, task-specific behavior and may route to focused references.
@@ -55,9 +55,7 @@ The configured assets under [`static/ai/`](../../static/ai/) realize this specif
 - Supporting documents may explain the design of an asset without replacing its runtime instructions.
 - Personal preferences supply defaults only when explicit requests and established project conventions leave a choice open.
 
-The [AI development directives](directives.md) record accepted instructions that must survive implementation changes. The [AI asset evolution specification](evolution.md) defines how provisional changes are trialed, evaluated, adopted, or rejected.
-
-The supporting [project-documentation specification](skills/project-documentation.md) defines canonical artifact ownership and maintenance. The [preferences specification](skills/preferences.md) defines the boundary for personal defaults.
+The [AI development directives](directives.md) record accepted instructions that must survive implementation changes. The [AI asset evolution specification](evolution.md) defines how explicitly requested experiments are trialed, evaluated, adopted, or rejected.
 
 ## Non-goals
 
@@ -68,10 +66,6 @@ This specification does not:
 - duplicate the detailed behavior of individual skills or repository instructions;
 - make external projects, example skill collections, or their conventions authoritative here; or
 - treat conversational confidence as evidence that a change works.
-
-## Influences
-
-The skill collection draws inspiration from [Matt Pocock's agent skills](https://github.com/mattpocock/skills) and Poteto's [Pstack](https://github.com/backnotprop/pstack), especially their use of focused skills, explicit task routing, and progressive disclosure. The spec-driven development workflow is further inspired by the [Pstack Explained overview of Agent Templates](https://hustlecoding.github.io/pstack-explained/agent-templates.html), [Agent Templates](https://github.com/lionbenjamin/agent-templates/tree/main), and [GitHub Spec Kit](https://github.com/github/spec-kit). These assets are local adaptations rather than mirrors of the source projects.
 
 ## Sources
 

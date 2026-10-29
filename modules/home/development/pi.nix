@@ -1,10 +1,14 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
 }: let
   cfg = config.my.development;
+  webAccessExtension = "${config.home.homeDirectory}/.pi/agent/npm/node_modules/pi-web-access/index.ts";
+  webAgent = src:
+    pkgs.replaceVars src {PI_WEB_ACCESS_EXTENSION = webAccessExtension;};
 in {
   config = lib.mkIf cfg.enable {
     programs.pi-coding-agent = {
@@ -18,16 +22,36 @@ in {
       settings = {
         branchSummary.skipPrompt = lib.mkDefault true;
         defaultProvider = lib.mkDefault "openai-codex";
-        defaultModel = lib.mkDefault "gpt-6-astra";
-        enabledModels = lib.mkDefault ["openai-codex/gpt-6-astra"];
+        defaultModel = lib.mkDefault "gpt-6.1-sol";
+        defaultThinkingLevel = lib.mkDefault "medium";
+        enabledModels = lib.mkDefault [
+          "openai-codex/gpt-6.1-sol"
+          "openai-codex/gpt-5.6-terra"
+          "openai-codex/gpt-6-luna"
+          "openai-codex/gpt-6-astra"
+        ];
         packages = [
           "npm:pi-web-access"
-          "npm:pi-spawn"
+          "npm:@narumitw/pi-stamp"
+          {
+            source = "npm:pi-subagents";
+            prompts = [];
+            skills = ["-skills/council-mode/SKILL.md"];
+          }
+          "npm:@calesennett/pi-codex-fast"
         ];
         skills = [
-          ../../../static/ai/skills
+          "${inputs.its-skills}/skills"
         ];
+        subagents.disableBuiltins = lib.mkDefault true;
       };
+    };
+
+    home.file = {
+      ".pi/agent/AGENTS.md".source = ../../../static/ai/AGENTS.md;
+      ".pi/agent/prompts/adopt-project-docs.md".source = ../../../static/ai/prompts/adopt-project-docs.md;
+      ".pi/agent/extensions/subagent/config.json".text = builtins.toJSON {maxSubagentDepth = 2;};
+      ".pi/agent/agents/delegate.md".source = webAgent ../../../static/ai/agents/delegate.md;
     };
   };
 }

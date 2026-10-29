@@ -137,21 +137,42 @@ Speaker volume and mute use their self-identifying hardware keys. The ordinary
 chord for microphone mute accommodates keyboards that cannot emit a dedicated
 microphone key.
 
-### Gaming
+### Dictation
 
-The active game and game launcher are separate, directly addressable targets.
-Invoking either target summons it on the currently focused monitor. Invoking
-either target while the other is visible there switches directly between them.
-Invoking the visible target dismisses it and restores the underlying workspace.
+Dictation inserts text for inspection without submitting it to the active
+application. Holding the dictation binding records until release. The toggle
+variant records until invoked again. Cancel discards the recording or pending
+transcription without inserting text.
+
+A programmable keyboard may map one physical key's hold and double-tap gestures
+to the hold and toggle bindings. Gesture recognition belongs to the keyboard;
+the desktop receives distinct chords, not a timed double-tap sequence.
+
+The listening indicator follows the dictation service's state, remains visible
+throughout recording, distinguishes transcription from listening, and does not
+take keyboard focus. Stopping recording closes the microphone before processing
+and insertion.
 
 | Binding | Action |
 | --- | --- |
-| `Super+G` | Summon or dismiss the active game |
-| `Super+Ctrl+G` | Summon or dismiss the game launcher. |
+| `Super+D` | Hold to dictate, release to finish and insert. |
+| `Super+Shift+D` | Toggle dictation. |
+| `Super+Ctrl+D` | Cancel dictation. |
 
-Games and the game launcher route to their targets automatically, so this family
-does not provide manual window-transfer variants. Controller macros invoke the
-same canonical chords rather than defining a separate control scheme.
+### Gaming
+
+The game launcher and active game share a workspace on the primary gaming
+monitor. Invoking the gaming target focuses that workspace, and repeated
+invocations are idempotent. Games open fullscreen over the launcher, so exiting
+a game reveals the launcher again.
+
+| Binding | Action |
+| --- | --- |
+| `Super+G` | Focus the gaming workspace. |
+
+Games and the game launcher route to the gaming workspace automatically, so
+this family does not provide manual window-transfer variants. Controller macros
+invoke the same canonical chord rather than defining a separate control scheme.
 
 ### Capture
 
