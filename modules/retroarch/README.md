@@ -50,4 +50,8 @@ On Linux, controller hotkeys use the bundled `udev` profiles. Hold Select/Back a
 | Left face button | Toggle FPS |
 | Bottom face button | Reset game |
 
-Hotkeys follow button positions, not printed letters. Profiles without a Select/Back mapping keep their existing bindings. The Steam Controller (2026) has a native Linux profile for the wireless puck (`28de:1304`); USB and Bluetooth connections need their own matching profiles. Trigger hotkeys use the digital trigger clicks. New or unrecognized controllers need a matching profile.
+Hotkeys follow button positions, not printed letters. Profiles without a Select/Back mapping keep their existing bindings.
+
+With Steam running and the desktop layout on its **Gamepad** action set, RetroArch can use Steam Input's virtual Xbox 360 gamepad (`28de:11ff`), including with the Steam Controller connected over Bluetooth. Launch RetroArch directly; it does not need to run through Steam.
+
+Without Steam Input, the Steam Controller (2026) has a native Linux profile for the wireless puck (`28de:1304`). That profile uses the digital trigger clicks for hotkeys; Steam's virtual gamepad uses analog trigger presses. Native USB and Bluetooth modes need their own matching profiles.

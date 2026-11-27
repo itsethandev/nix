@@ -10,7 +10,7 @@ import sys
 source, destination, bindings_file, controller_profiles = map(Path, sys.argv[1:])
 bindings = json.loads(bindings_file.read_text())
 shutil.copytree(source, destination)
-# Add native profiles before deriving hotkeys from their normal controls.
+# Add local profiles before deriving hotkeys from their normal controls.
 (destination / "udev").chmod(0o755)
 shutil.copytree(controller_profiles, destination / "udev", dirs_exist_ok=True)
 
