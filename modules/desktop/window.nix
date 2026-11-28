@@ -72,6 +72,10 @@
             (bind "SUPER + J" ''hl.dsp.focus({ direction = "down" })'')
             (bind "SUPER + K" ''hl.dsp.focus({ direction = "up" })'')
             (bind "SUPER + L" ''hl.dsp.focus({ direction = "right" })'')
+            (bind "SUPER + ALT + H" ''hl.dsp.focus({ monitor = "left" })'')
+            (bind "SUPER + ALT + J" ''hl.dsp.focus({ monitor = "down" })'')
+            (bind "SUPER + ALT + K" ''hl.dsp.focus({ monitor = "up" })'')
+            (bind "SUPER + ALT + L" ''hl.dsp.focus({ monitor = "right" })'')
             (bind "SUPER + SHIFT + H" ''hl.dsp.window.swap({ direction = "left" })'')
             (bind "SUPER + SHIFT + J" ''hl.dsp.window.swap({ direction = "down" })'')
             (bind "SUPER + SHIFT + K" ''hl.dsp.window.swap({ direction = "up" })'')
@@ -80,10 +84,10 @@
             (bind "SUPER + SHIFT + ALT + J" ''hl.dsp.window.move({ monitor = "down", follow = true })'')
             (bind "SUPER + SHIFT + ALT + K" ''hl.dsp.window.move({ monitor = "up", follow = true })'')
             (bind "SUPER + SHIFT + ALT + L" ''hl.dsp.window.move({ monitor = "right", follow = true })'')
-            (bind "SUPER + Tab" ''hl.dsp.focus({ monitor = "+1" })'')
-            (bind "SUPER + ALT + Tab" ''hl.dsp.focus({ monitor = "-1" })'')
-            (bind "SUPER + SHIFT + Tab" ''hl.dsp.window.move({ monitor = "+1", follow = true })'')
-            (bind "SUPER + SHIFT + ALT + Tab" ''hl.dsp.window.move({ monitor = "-1", follow = true })'')
+            (bind "SUPER + Tab" ''hl.dsp.focus({ workspace = "m+1" })'')
+            (bind "SUPER + ALT + Tab" ''hl.dsp.focus({ workspace = "m-1" })'')
+            (bind "SUPER + SHIFT + Tab" ''hl.dsp.window.move({ workspace = "m+1", follow = true })'')
+            (bind "SUPER + SHIFT + ALT + Tab" ''hl.dsp.window.move({ workspace = "m-1", follow = true })'')
             {_args = ["SUPER + mouse:272" (lib.generators.mkLuaInline "hl.dsp.window.drag()") {mouse = true;}];}
             {_args = ["SUPER + mouse:273" (lib.generators.mkLuaInline "hl.dsp.window.resize()") {mouse = true;}];}
           ]

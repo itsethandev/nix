@@ -7,4 +7,4 @@ Linux desktop modules, selected separately:
 
 The Home Manager module configures the standard XDG home directories without exporting their session variables and uses Stylix fonts when available. Automatic login is a caller setting, not part of either module.
 
-Desktop bindings follow the [system hotkeys](../../docs/hotkeys.md), including H/J/K/L focus and swaps across monitors, focus-following window moves, and forward/reverse cycling through dwindle, scrolling, and master layouts. Screenshots, app launchers, color picking, dictation, and zoom controls belong to their respective features.
+Desktop bindings follow the [system hotkeys](../../docs/hotkeys.md), including directional window and monitor navigation, workspace cycling on the focused monitor, and cycling through dwindle, scrolling, and master layouts. Screenshots, app launchers, color picking, dictation, and zoom controls belong to their respective features.

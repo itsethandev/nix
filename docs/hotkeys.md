@@ -19,9 +19,9 @@ Adding `Alt` changes how the same action works; it never assigns an unrelated ac
 
 For navigation hotkeys, `Shift` moves or swaps windows rather than launching apps.
 
-Directional navigation uses `H`, `J`, `K`, and `L` for left, down, up, and right, respectively.
+Directional navigation uses `H`, `J`, `K`, and `L` for left, down, up, and right, respectively. Adding `Alt` targets monitors instead of windows.
 
-Numbered workspace hotkeys cover workspaces 1–10; `0` selects workspace 10.
+`Tab` cycles through existing workspaces on the focused monitor and wraps at either end. It skips workspace numbers that have not been created, but includes empty workspaces configured to persist. Numbered workspace hotkeys jump directly to workspaces 1–10; `0` selects workspace 10.
 
 ## Navigating
 
@@ -39,12 +39,13 @@ Numbered workspace hotkeys cover workspaces 1–10; `0` selects workspace 10.
 | `Super + Shift + 1/2/3/4/…` | Move the window to the numbered workspace and follow it |
 | `Super + Shift + Alt + 1/2/3/4/…` | Move the window to the numbered workspace without following it |
 | `Super + H/J/K/L` | Focus the window in that direction |
+| `Super + Alt + H/J/K/L` | Focus the monitor in that direction |
 | `Super + Shift + H/J/K/L` | Swap the window with another in that direction, including across monitors |
-| `Super + Shift + Alt + H/J/K/L` | Move the window to the monitor in that direction |
-| `Super + Tab` | Cycle monitor focus |
-| `Super + Alt + Tab` | Cycle monitor focus in reverse |
-| `Super + Shift + Tab` | Move the window to the next monitor and follow it |
-| `Super + Shift + Alt + Tab` | Move the window to the previous monitor and follow it |
+| `Super + Shift + Alt + H/J/K/L` | Move the window to the monitor in that direction and follow it |
+| `Super + Tab` | Switch to the next workspace |
+| `Super + Alt + Tab` | Switch to the previous workspace |
+| `Super + Shift + Tab` | Move the window to the next workspace and follow it |
+| `Super + Shift + Alt + Tab` | Move the window to the previous workspace and follow it |
 | `Super + Left Click` | Drag the window |
 | `Super + Right Click` | Resize the window |
 | `Super + Middle Click` | Reset zoom |
