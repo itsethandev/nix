@@ -10,6 +10,8 @@ Mesen is enabled for NES games. NES cartridge games need no BIOS; Famicom Disk S
 
 Core-specific configuration lives in `cores/<core>.nix`. Mesen uses its core-provided aspect ratio, integer scaling, no bilinear smoothing, and no shader. These display settings apply only to Mesen; integer scaling can leave larger borders. Nix owns the Mesen core override file, so edit it here rather than using RetroArch's **Save Core Overrides** action. Automatic override loading must remain enabled.
 
+For player one in Mesen, the west face button is NES B and the south face button is NES A. The D-pad, Select, and Start keep their usual functions. Changes under **Quick Menu → Controls** apply immediately but aren't saved on exit. To keep an exception, save a game or content directory remap instead of overwriting the Nix-managed core remap.
+
 Rewind and one-frame run-ahead are enabled for Mesen only. Run-ahead reduces internal input latency at additional CPU cost; its frame count may need adjustment per game. Use Select/Back + D-pad Up to toggle it if a game stutters or behaves incorrectly.
 
 ## Game library
