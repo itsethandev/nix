@@ -1,57 +1,87 @@
-# Ethan's Nix Configuration
+# Ethan's Nix configuration
 
-This repository is the source of truth for Ethan's NixOS, nix-darwin, and Home Manager environments. It uses a flake to compose system and home configurations and expose reusable modules, overlays, packages, development shells, and library helpers.
+NixOS, nix-darwin, and Home Manager configurations using [flake-parts](https://flake.parts) and the [dendritic pattern](https://github.com/mightyiam/dendritic).
 
-Project-wide design and maintenance rules live in the [project constitution](specs/constitution.md). This README describes the repository as it exists; it does not define governance.
+## Deploy
 
-## Prerequisites
-
-Use Nix with the `flakes` and `nix-command` features enabled. Deployments also require the rebuild tool for the target platform.
-
-## Deploy a configuration
-
-Run the applicable command from the repository root:
+Use Nix with `flakes` and `nix-command` enabled and the target platform's rebuild tool:
 
 ```sh
 sudo nixos-rebuild switch --flake .#turing
 darwin-rebuild switch --flake .#newton
 ```
 
-Home Manager is composed into these system configurations, so system and home generations change and roll back together.
+Home Manager is integrated into each system, so system and home generations change and roll back together.
 
-## Flake outputs
+## Structure
 
-- `nixosConfigurations.<host>` contains composed NixOS configurations.
-- `darwinConfigurations.<host>` contains composed nix-darwin configurations.
-- `nixosModules`, `darwinModules`, and `homeManagerModules` expose reusable modules.
-- `overlays` exposes named overlays and their default composition.
-- `packages.<system>` exposes repository packages.
-- `devShells.<system>` exposes language-specific development shells.
-- `lib` exposes helpers used to construct flake outputs.
+`flake.nix` declares locked inputs and automatically imports every Nix file under `modules/`, `hosts/`, and `shells/` with import-tree. Those files are flake-parts modules. File paths organize features; they do not determine module types or import relationships.
 
-## Repository map
+Features in [`modules/`](modules/) export portable modules through `modules.nixos`, `modules.darwin`, and `modules.homeManager` in the flake outputs. [`hosts/`](hosts/) selects those modules explicitly and supplies host names, users, Git identities, backup destinations, credentials paths, and hardware-specific values. [`shells/`](shells/) defines development environments. Each feature, host, and shell has a short README describing its effects and prerequisites.
 
-| Path | Purpose |
-| --- | --- |
-| `flake.nix` | Declares inputs, outputs, and configuration composition. |
-| `systems/` | Deployment-specific NixOS and nix-darwin configuration. |
-| `homes/` | Deployment-specific Home Manager configuration. |
-| `modules/` | Reusable NixOS, nix-darwin, and Home Manager modules. |
-| `lib/` | Helpers used to construct flake outputs. |
-| `overlays/` | Named nixpkgs overlays and their default composition. |
-| `packages/` | Packages exposed by the flake. |
-| `shells/` | Development shells exposed by the flake. |
-| `static/` | Non-secret static assets consumed by configuration. |
-| `specs/` | Canonical project governance and living specifications. |
+Feature and shell folders contain `module.nix`; host folders contain `configuration.nix`. Additional files group related concerns within the owning folder. `modules/configurations.nix` and `modules/nixpkgs.nix` provide shared plumbing. The typed `nixos`, `darwin`, and `home` maps collect deployment definitions and hardware fragments. Shared values and inputs are captured at the flake-parts level rather than threaded through module arguments.
 
-## Documentation
+Features own their packages and optional integrations alongside their configuration. Removing a feature and its explicit selections and caller settings leaves unrelated features working without further edits. Exported modules do not select hosts or implicitly import other repository features. Linux-only capabilities still require Linux; modules spanning NixOS and Home Manager expose each implementation separately.
 
-- [Specification index and conventions](specs/README.md) — organization and maintenance of living specifications.
-- [Project constitution](specs/constitution.md) — canonical repository governance.
-- [Global keybindings](specs/keybinds.md) — intended Linux interaction model.
-- [AI-assisted development](specs/ai/spec.md) — desired collaboration model for configured agent assets.
-- [Agent instructions](AGENTS.md) — repository procedures for coding agents.
+Package source files live beside their consuming feature or shell. `static/` contains non-secret assets.
 
-## Sources
+## Consume a module
 
-This repository description is a derived projection of [PR-001 through PR-003 and PR-009](specs/constitution.md). The constitution remains authoritative if this README disagrees with it.
+Add this flake as an input named `ethan`, then import the modules you want:
+
+```nix
+imports = [inputs.ethan.modules.nixos.backups];
+
+services.restic.backups.documents = {
+  repository = "/mnt/backups/documents";
+  passwordFile = "/run/secrets/restic-password";
+  paths = ["/srv/documents"];
+};
+```
+
+The backup module supplies scheduling and retention defaults for each Restic job. It does not choose a repository, paths, or credentials. Other modules use upstream configuration options wherever possible. `file-sharing` additionally requires `fileSharing.user`, and `steam-frame` requires `steamFrame.countryCode` and `steamFrame.adapterMacAddress`. Callers supply the user account for file sharing and may override `services.samba.settings.public.path`.
+
+Home Manager consumers can import modules such as `inputs.ethan.modules.homeManager.terminal` directly, whether standalone or integrated with a system. Custom package dependencies are included by the feature; consumers do not need the default overlay. Stylix integrations apply when the caller independently imports and enables Stylix.
+
+## Outputs
+
+- `nixosConfigurations.turing` and `darwinConfigurations.newton`: complete deployments.
+- `modules.<class>.<feature>`: independently consumable NixOS, nix-darwin, and Home Manager modules.
+- `overlays`: package overrides and their default composition.
+- `packages.<system>`: Linux packages maintained here.
+- `devShells.<system>`: `js`, `lua`, `python`, and `rust` development environments.
+- `checks.<system>`: architectural contracts and Nix formatting.
+
+For example:
+
+```sh
+nix develop .#js
+```
+
+The [`agent-tools`](modules/agent-tools/) Home Manager module installs shared CLI tools into the user environment for Pi, OpenCode, and ordinary terminal commands.
+
+## Checks
+
+Run the repository checks with:
+
+```sh
+nix flake check
+```
+
+The checks in `modules/checks.nix` discover consumable folders and evaluate each folder's Nix files together against its allowed output contract:
+
+- `architecture-features`: typed module exports in supported classes, with optional feature-owned packages and overlays; no deployments or deployment fragments.
+- `architecture-hosts`: deployment outputs with matching typed system fragments and no orphaned home fragments; no reusable feature or shell exports.
+- `architecture-shells`: development-shell derivations, without feature or deployment outputs.
+- `architecture-layout`: documented entrypoints and colocated READMEs, lowercase kebab-case configuration paths, and automatic import coverage.
+- `formatting`: Alejandra formatting for configuration Nix files.
+
+Package and shell derivations are evaluated for all configured systems, but their dependencies are not built and shell hooks are not executed. Host checks inspect deployment interfaces, not host settings or activation behavior. Exported feature bodies remain deferred; these checks do not prove independent consumption or runtime behavior. Package source files and assets are outside configuration naming checks unless they contain Nix configuration files.
+
+To also ask Nix to validate every system's flake outputs without building checks:
+
+```sh
+nix flake check --all-systems --no-build
+```
+
+Project design and maintenance rules live in [STANDARDS.md](STANDARDS.md). Repository-specific agent procedures live in [AGENTS.md](AGENTS.md).
