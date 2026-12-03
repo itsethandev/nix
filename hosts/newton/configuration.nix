@@ -76,6 +76,10 @@
     };
   };
   home.newton = {
+    lib,
+    pkgs,
+    ...
+  }: {
     imports = with config.flake.modules.homeManager; [
       agent-tools
       bun
@@ -97,6 +101,7 @@
       homeDirectory = "/Users/ethan";
     };
     programs.home-manager.enable = true;
+    programs.herdr.settings.terminal.default_shell = lib.mkDefault (lib.getExe pkgs.fish);
     stylix.targets.rofi.enable = false;
     programs.git.settings.user = {
       email = "newton@itsEthan.dev";

@@ -18,7 +18,6 @@
           navigate_workspace_up = lib.mkDefault "k";
         };
         onboarding = lib.mkDefault false;
-        terminal.default_shell = lib.mkDefault (lib.getExe pkgs.fish);
         theme.name = lib.mkDefault "terminal";
         ui.toast.delivery = lib.mkDefault "off";
       };

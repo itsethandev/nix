@@ -30,7 +30,6 @@
       enableFishIntegration = true;
       installBatSyntax = false;
       settings = {
-        command = lib.mkIf config.programs.fish.enable (lib.mkDefault (lib.getExe config.programs.fish.package));
         confirm-close-surface = false;
         copy-on-select = true;
         keybind = [
@@ -47,7 +46,6 @@
         quick-terminal-position = "center";
         quick-terminal-size = "90%,90%";
         selection-clear-on-copy = true;
-        shell-integration = lib.mkIf config.programs.fish.enable "fish";
         window-padding-color = "extend";
         window-padding-x = 4;
         window-save-state = "always";
