@@ -137,6 +137,7 @@
       ghostty
       git
       herdr
+      herdr-core
       javascript-toolchain
       music
       neovim

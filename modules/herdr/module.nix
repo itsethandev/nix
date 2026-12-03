@@ -1,4 +1,8 @@
 {
+  flake.modules.homeManager.herdr-core = {pkgs, ...}: {
+    home.packages = [pkgs.herdr-core];
+  };
+
   flake.modules.homeManager.herdr = {
     config,
     lib,
