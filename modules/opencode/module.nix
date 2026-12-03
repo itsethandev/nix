@@ -60,7 +60,9 @@ in {
       tui = lib.mkIf (options ? stylix.enable && config.stylix.enable) (lib.mkForce {});
       cli = {
         attention.notifications = lib.mkDefault true;
+        prompt.image_preview = lib.mkDefault true;
         prompt.paste = lib.mkDefault "full";
+        session.image_preview = lib.mkDefault true;
         plugins = lib.mkIf config.programs.herdr.enable [
           "${config.xdg.configHome}/opencode/herdr-opencode"
         ];
