@@ -11,7 +11,7 @@
     lib,
     pkgs,
     ...
-  }: {
+  } @ system: {
     imports =
       [inputs.home-manager.nixosModules.home-manager]
       ++ (with config.flake.modules.nixos; [
@@ -93,6 +93,7 @@
       exclude = [];
       extraOptions = ["s3.bucket-lookup=path"];
     };
+    programs.fish.enable = true;
     programs.zsh.enable = true;
     security.sudo.wheelNeedsPassword = false;
     system.stateVersion = "25.11";
@@ -100,7 +101,7 @@
     users.users.ethan = {
       isNormalUser = true;
       extraGroups = ["networkmanager" "gamemode" "docker" "wheel" "input"];
-      shell = pkgs.zsh;
+      shell = system.config.programs.fish.package;
       openssh.authorizedKeys.keyFiles = let
         directory = ../../static/ssh;
         entries = builtins.readDir directory;

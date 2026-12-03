@@ -10,6 +10,6 @@ Adds `Hyper + F13` to hold dictation and Discord push-to-mute together, leaving 
 
 Declares Tailscale Serve at `turing.tailnet.ethanbrady.xyz`: HTTPS port 443 proxies `/` to Ovis on `127.0.0.1:7317`, and HTTPS ports 8443 and 8444 proxy `/` to local HTTP development servers on `127.0.0.1:3000` and `127.0.0.1:5173`, respectively. Separate HTTPS ports leave development ports available for servers that bind to all interfaces. The declaration replaces all existing Serve and Funnel settings; no other routes are retained.
 
-Automatically logs into the graphical session and permits passwordless sudo for wheel members. SSH and Samba access use Tailscale interface rules; LocalSend and Steam also open firewall ports.
+Automatically logs into the graphical session and permits passwordless sudo for wheel members. `ethan` uses fish as the login shell, including over SSH. SSH and Samba access use Tailscale interface rules; LocalSend and Steam also open firewall ports.
 
 Restic backs up Documents, screenshots, and RetroArch's `~/Games/saves` and `~/Games/states` directories to R2. Credentials must exist at `/etc/restic/r2.env` and `/etc/restic/password`; the declared Steam Frame adapter and SSH public keys are host-specific.
