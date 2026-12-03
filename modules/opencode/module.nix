@@ -55,6 +55,7 @@ in {
     programs.opencode = {
       enable = lib.mkDefault true;
       package = opencodePkgs.opencode;
+      mutableSettings = true;
       # Pinned Stylix still selects its theme through the obsolete V1 setting.
       tui = lib.mkIf (options ? stylix.enable && config.stylix.enable) (lib.mkForce {});
       cli = {

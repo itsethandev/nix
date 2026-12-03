@@ -4,4 +4,6 @@
 
 Herdr integration is added when Herdr is enabled. The CLI enables system notifications, shows large pastes as full text, and uses the Stylix theme when Stylix is enabled.
 
+Home Manager keeps its settings separate from the writable `opencode.json(c)` and `cli.json` files under `$XDG_CONFIG_HOME/opencode` (normally `~/.config/opencode`). Launches must inherit the Home Manager session variables to load the Nix layer. Nix settings take precedence over matching user settings; project settings can still override server settings, but there is no project-local `cli.json`.
+
 With Hyprland and Ghostty independently enabled, Super+Shift+A opens OpenCode in a plain Ghostty terminal.
