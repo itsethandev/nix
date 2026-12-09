@@ -34,7 +34,7 @@
     services.ollama = {
       enable = true;
       package = pkgs.ollama-vulkan;
-      loadModels = ["qwen3.8:27b"];
+      loadModels = ["qwen3.8:27b" "qwen4:35b-a3b-q4_K_M"];
 
       environmentVariables = {
         OLLAMA_IGPU_ENABLE = "1";
