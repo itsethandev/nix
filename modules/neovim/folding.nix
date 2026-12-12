@@ -11,7 +11,7 @@
         };
         foldcolumn = "auto:1";
         foldenable = true;
-        foldlevelstart = 1;
+        foldlevelstart = 0;
       };
 
       plugins.nvim-ufo = {
@@ -31,6 +31,7 @@
 
       extraConfigLuaPost = ''
         vim.cmd.highlight("FoldColumn guibg=bg")
+        vim.cmd.highlight("Folded guibg=NONE ctermbg=NONE")
       '';
     };
   };
