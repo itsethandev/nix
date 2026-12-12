@@ -53,6 +53,10 @@
               local filter = { bufnr = event.buf }
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
             end, "Toggle inlay hints" },
+            { "<leader>ul", "codeLens", function()
+              local filter = { bufnr = event.buf }
+              vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled(filter), filter)
+            end, "Toggle CodeLens" },
           }
 
           for _, map in ipairs(maps) do

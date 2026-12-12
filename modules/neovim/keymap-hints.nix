@@ -58,10 +58,10 @@
           local git = leader .. "g"
           local toggle = leader .. "u"
           return vim.list_contains({
-            code, code .. "a", code .. "c", code .. "d", code .. "l", code .. "r",
+            code, code .. "a", code .. "c", code .. "d", code .. "f", code .. "l", code .. "r",
             find, find .. "f", find .. "F", find .. "g", find .. "r", find .. "b", find .. "h", leader .. "/",
             git, git .. "d",
-            toggle, toggle .. "h",
+            toggle, toggle .. "f", toggle .. "h", toggle .. "l",
             "gd", "gD", "gy", "gI", "gr", "gK",
             "[d", "]d", "[w", "]w", "[e", "]e", "[h", "]h",
             "zK", "zR", "zM",

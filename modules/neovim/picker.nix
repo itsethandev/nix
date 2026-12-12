@@ -9,12 +9,22 @@
         border = true;
         borderchars = ["─" "│" "─" "│" "╭" "╮" "╯" "╰"];
         winblend = 0;
+        layout_strategy = "horizontal";
+        layout_config = {
+          width = 0.9;
+          height = 0.8;
+          prompt_position = "bottom";
+          horizontal = {
+            preview_cutoff = 90;
+            preview_width = 0.56;
+          };
+        };
       };
 
       luaConfig.post = ''
         local telescope = require("telescope.builtin")
         local make_entry = require("telescope.make_entry")
-        local dropdown = require("telescope.themes").get_dropdown
+        local config = require("telescope.config").values
 
         local function buffer_directory()
           local name = vim.api.nvim_buf_get_name(0)
@@ -30,13 +40,12 @@
         end
 
         local function files(directory, include_ignored)
-          telescope.find_files(dropdown({
+          telescope.find_files({
             cwd = directory,
             find_command = { "rg", "--files", "--color=never", "--glob=!.git" },
             hidden = true,
             no_ignore = include_ignored,
-            previewer = false,
-          }))
+          })
         end
 
         local visited = {}
@@ -72,23 +81,23 @@
             end
           end
 
-          local opts = dropdown({ previewer = false })
+          local opts = { sorting_strategy = "ascending" }
           require("telescope.pickers").new(opts, {
             prompt_title = "Recent files",
             finder = require("telescope.finders").new_table({
               results = recent,
               entry_maker = make_entry.gen_from_file(opts),
             }),
-            sorter = require("telescope.config").values.file_sorter(opts),
+            sorter = config.file_sorter(opts),
+            previewer = config.grep_previewer(opts),
           }):find()
         end, { desc = "Find recent files" })
 
         vim.keymap.set("n", "<leader>fb", function()
-          local opts = dropdown({
+          local opts = {
             show_all_buffers = false,
-            previewer = false,
             bufnr_width = #tostring(vim.fn.bufnr("$")),
-          })
+          }
           local entry = make_entry.gen_from_buffer(opts)
           opts.entry_maker = function(buffer)
             local path = vim.api.nvim_buf_get_name(buffer.bufnr)
