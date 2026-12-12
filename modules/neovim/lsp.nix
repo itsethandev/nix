@@ -2,6 +2,7 @@
   flake.modules.homeManager.neovim.programs.nixvim = {
     plugins.lspconfig.enable = true;
     lsp.codelens.enable = true;
+    lsp.inlayHints.enable = true;
     lsp.servers = {
       cssls.enable = true;
       html.enable = true;
@@ -36,6 +37,10 @@
             { "<leader>ca", "codeAction", vim.lsp.buf.code_action, "Code action", { "n", "x" } },
             { "<leader>cc", "codeLens", vim.lsp.codelens.run, "Run CodeLens" },
             { "<leader>cr", "rename", vim.lsp.buf.rename, "Rename symbol" },
+            { "<leader>uh", "inlayHint", function()
+              local filter = { bufnr = event.buf }
+              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+            end, "Toggle inlay hints" },
           }
 
           for _, map in ipairs(maps) do
