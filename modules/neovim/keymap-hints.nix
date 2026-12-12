@@ -26,7 +26,7 @@
           local key = vim.keycode(mapping.lhs)
           local code = (vim.g.mapleader or "\\") .. "c"
           return vim.list_contains({
-            code, code .. "a", code .. "d", code .. "l", code .. "r",
+            code, code .. "a", code .. "c", code .. "d", code .. "l", code .. "r",
             "gd", "gD", "gy", "gI", "gr", "gK",
             "[d", "]d",
           }, key)

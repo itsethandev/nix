@@ -1,6 +1,7 @@
 {
   flake.modules.homeManager.neovim.programs.nixvim = {
     plugins.lspconfig.enable = true;
+    lsp.codelens.enable = true;
     lsp.servers = {
       cssls.enable = true;
       html.enable = true;
@@ -26,20 +27,21 @@
         callback = function(event)
           local client = vim.lsp.get_client_by_id(event.data.client_id)
           local maps = {
-            { "gd", "definition", "definition", "Go to definition" },
-            { "gD", "declaration", "declaration", "Go to declaration" },
-            { "gy", "typeDefinition", "type_definition", "Go to type definition" },
-            { "gI", "implementation", "implementation", "Go to implementation" },
-            { "gr", "references", "references", "Find references" },
-            { "gK", "signatureHelp", "signature_help", "Signature help" },
-            { "<leader>ca", "codeAction", "code_action", "Code action", { "n", "x" } },
-            { "<leader>cr", "rename", "rename", "Rename symbol" },
+            { "gd", "definition", vim.lsp.buf.definition, "Go to definition" },
+            { "gD", "declaration", vim.lsp.buf.declaration, "Go to declaration" },
+            { "gy", "typeDefinition", vim.lsp.buf.type_definition, "Go to type definition" },
+            { "gI", "implementation", vim.lsp.buf.implementation, "Go to implementation" },
+            { "gr", "references", vim.lsp.buf.references, "Find references" },
+            { "gK", "signatureHelp", vim.lsp.buf.signature_help, "Signature help" },
+            { "<leader>ca", "codeAction", vim.lsp.buf.code_action, "Code action", { "n", "x" } },
+            { "<leader>cc", "codeLens", vim.lsp.codelens.run, "Run CodeLens" },
+            { "<leader>cr", "rename", vim.lsp.buf.rename, "Rename symbol" },
           }
 
           for _, map in ipairs(maps) do
             local key, method, action, desc, mode = unpack(map)
             if client:supports_method("textDocument/" .. method, event.buf) then
-              vim.keymap.set(mode or "n", key, vim.lsp.buf[action], {
+              vim.keymap.set(mode or "n", key, action, {
                 buffer = event.buf,
                 desc = desc,
                 -- Use gr immediately instead of waiting for Neovim's longer gr mappings.
