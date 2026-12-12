@@ -156,7 +156,7 @@
       vite-plus
     ];
     home = {
-      packages = with pkgs; [dolphin-emu gcc javaPackages.compiler.temurin-bin.jre-25 pkg-config playwright-test];
+      packages = with pkgs; [cogfly dolphin-emu gcc javaPackages.compiler.temurin-bin.jre-25 pkg-config playwright-test];
       username = "ethan";
       homeDirectory = "/home/ethan";
       stateVersion = "25.11";
