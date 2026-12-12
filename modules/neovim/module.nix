@@ -1,5 +1,15 @@
 {inputs, ...}: {
-  flake.modules.homeManager.neovim = {lib, ...}: {
+  flake.modules.homeManager.neovim = {
+    config,
+    lib,
+    options,
+    ...
+  }: let
+    yellow =
+      if options ? stylix.enable && config.stylix.enable
+      then config.lib.stylix.colors.withHashtag.base0A
+      else "#e5c07b";
+  in {
     imports = [inputs.nixvim.homeModules.nixvim];
     config = {
       programs.nixvim = {
@@ -74,6 +84,40 @@
             "SignColumn",
           }) do
             vim.cmd.highlight(group .. " guibg=bg")
+          end
+
+          local function update_highlight(group, changes)
+            local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+            hl.default = nil
+            vim.api.nvim_set_hl(0, group, vim.tbl_extend("force", hl, changes))
+          end
+
+          local yellow = "${yellow}"
+          for _, group in ipairs({ "DiagnosticWarn", "DiagnosticFloatingWarn" }) do
+            update_highlight(group, { fg = yellow, ctermfg = 11 })
+          end
+          update_highlight("DiagnosticUnderlineWarn", { sp = yellow })
+
+          for _, severity in ipairs({ "Error", "Warn", "Info", "Hint", "Ok" }) do
+            local changes = { bg = "NONE", ctermbg = "NONE" }
+            if severity == "Warn" then
+              changes.fg = yellow
+              changes.ctermfg = 11
+            end
+            update_highlight("DiagnosticSign" .. severity, changes)
+          end
+
+          for _, stage in ipairs({ "", "Staged" }) do
+            for _, kind in ipairs({ "Add", "Change", "Delete", "Topdelete", "Changedelete", "Untracked" }) do
+              local changes = { bg = "NONE", ctermbg = "NONE" }
+              if kind == "Change" or kind == "Changedelete" then
+                changes.fg = yellow
+                changes.ctermfg = 11
+              end
+              local group = "GitSigns" .. stage .. kind
+              update_highlight(group, changes)
+              update_highlight(group .. "Cul", changes)
+            end
           end
         '';
       };

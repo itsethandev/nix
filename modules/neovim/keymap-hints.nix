@@ -5,7 +5,7 @@
       triggers = map (key: {
         __unkeyed-1 = key;
         mode = "n";
-      }) ["<leader>c" "<leader>u" "g" "[" "]"];
+      }) ["<leader>c" "<leader>g" "<leader>u" "g" "[" "]"];
 
       plugins = {
         marks = false;
@@ -20,6 +20,10 @@
           group = "Code";
         }
         {
+          __unkeyed-1 = "<leader>g";
+          group = "Git";
+        }
+        {
           __unkeyed-1 = "<leader>u";
           group = "Toggle";
         }
@@ -30,12 +34,14 @@
           local key = vim.keycode(mapping.lhs)
           local leader = vim.g.mapleader or "\\"
           local code = leader .. "c"
+          local git = leader .. "g"
           local toggle = leader .. "u"
           return vim.list_contains({
             code, code .. "a", code .. "c", code .. "d", code .. "l", code .. "r",
+            git, git .. "d",
             toggle, toggle .. "h",
             "gd", "gD", "gy", "gI", "gr", "gK",
-            "[d", "]d",
+            "[d", "]d", "[h", "]h",
           }, key)
         end
       '';
