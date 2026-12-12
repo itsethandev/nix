@@ -1,5 +1,8 @@
 {
   flake.modules.homeManager.neovim.programs.nixvim = {
+    dependencies.git.enable = true;
+    dependencies.ripgrep.enable = true;
+
     plugins.telescope = {
       enable = true;
       settings.defaults = {
@@ -7,6 +10,116 @@
         borderchars = ["─" "│" "─" "│" "╭" "╮" "╯" "╰"];
         winblend = 0;
       };
+
+      luaConfig.post = ''
+        local telescope = require("telescope.builtin")
+        local make_entry = require("telescope.make_entry")
+        local dropdown = require("telescope.themes").get_dropdown
+
+        local function buffer_directory()
+          local name = vim.api.nvim_buf_get_name(0)
+          if vim.bo.buftype == "" and name ~= "" then
+            return vim.fs.dirname(name)
+          end
+          return vim.fn.getcwd()
+        end
+
+        local function project_directory()
+          local directory = buffer_directory()
+          return vim.fs.root(directory, ".git") or directory
+        end
+
+        local function files(directory, include_ignored)
+          telescope.find_files(dropdown({
+            cwd = directory,
+            find_command = { "rg", "--files", "--color=never", "--glob=!.git" },
+            hidden = true,
+            no_ignore = include_ignored,
+            previewer = false,
+          }))
+        end
+
+        local visited = {}
+        vim.api.nvim_create_autocmd("BufEnter", {
+          group = vim.api.nvim_create_augroup("PickerRecentFiles", { clear = true }),
+          callback = function(event)
+            local path = vim.api.nvim_buf_get_name(event.buf)
+            if vim.bo[event.buf].buftype == "" and path ~= "" then
+              visited[path] = vim.uv.hrtime()
+            end
+          end,
+        })
+
+        vim.keymap.set("n", "<leader>ff", function()
+          files(project_directory(), false)
+        end, { desc = "Find project files" })
+        vim.keymap.set("n", "<leader>fF", function()
+          files(buffer_directory(), false)
+        end, { desc = "Find files in buffer directory" })
+        vim.keymap.set("n", "<leader>fg", function()
+          files(project_directory(), true)
+        end, { desc = "Find project files including ignored" })
+
+        vim.keymap.set("n", "<leader>fr", function()
+          local paths = vim.tbl_keys(visited)
+          table.sort(paths, function(a, b) return visited[a] > visited[b] end)
+          local recent, seen = {}, {}
+          for _, path in ipairs(vim.list_extend(paths, vim.v.oldfiles)) do
+            local stat = not seen[path] and vim.uv.fs_stat(path)
+            if stat and stat.type == "file" then
+              table.insert(recent, path)
+              seen[path] = true
+            end
+          end
+
+          local opts = dropdown({ previewer = false })
+          require("telescope.pickers").new(opts, {
+            prompt_title = "Recent files",
+            finder = require("telescope.finders").new_table({
+              results = recent,
+              entry_maker = make_entry.gen_from_file(opts),
+            }),
+            sorter = require("telescope.config").values.file_sorter(opts),
+          }):find()
+        end, { desc = "Find recent files" })
+
+        vim.keymap.set("n", "<leader>fb", function()
+          local opts = dropdown({
+            show_all_buffers = false,
+            previewer = false,
+            bufnr_width = #tostring(vim.fn.bufnr("$")),
+          })
+          local entry = make_entry.gen_from_buffer(opts)
+          opts.entry_maker = function(buffer)
+            local path = vim.api.nvim_buf_get_name(buffer.bufnr)
+            if vim.bo[buffer.bufnr].buftype == "" and path ~= "" then
+              return entry(buffer)
+            end
+          end
+          telescope.buffers(opts)
+        end, { desc = "Find open files" })
+
+        vim.keymap.set("n", "<leader>fh", function()
+          local opts = { cwd = project_directory(), expand_dir = false, prompt_title = "Changed files" }
+          local entry = make_entry.gen_from_git_status(opts)
+          opts.entry_maker = function(line)
+            if not vim.startswith(line, "?? ") then return entry(line) end
+          end
+          opts.attach_mappings = function(prompt)
+            vim.keymap.del({ "i", "n" }, "<Tab>", { buffer = prompt })
+            return true
+          end
+          telescope.git_status(opts)
+        end, { desc = "Find changed Git files" })
+
+        vim.keymap.set("n", "<leader>/", function()
+          telescope.live_grep({
+            cwd = project_directory(),
+            hidden = true,
+            additional_args = { "--glob=!.git" },
+          })
+        end, { desc = "Grep project" })
+      '';
     };
 
     highlightOverride = {

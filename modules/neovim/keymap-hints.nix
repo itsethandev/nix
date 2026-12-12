@@ -15,7 +15,7 @@
       triggers = map (key: {
         __unkeyed-1 = key;
         mode = "n";
-      }) ["<leader>c" "<leader>g" "<leader>u" "g" "[" "]" "z"];
+      }) ["<leader>c" "<leader>f" "<leader>g" "<leader>u" "g" "[" "]" "z"];
 
       plugins = {
         marks = false;
@@ -29,6 +29,10 @@
           {
             __unkeyed-1 = "<leader>c";
             group = "Code";
+          }
+          {
+            __unkeyed-1 = "<leader>f";
+            group = "Find";
           }
           {
             __unkeyed-1 = "<leader>g";
@@ -50,14 +54,16 @@
           local key = vim.keycode(mapping.lhs)
           local leader = vim.g.mapleader or "\\"
           local code = leader .. "c"
+          local find = leader .. "f"
           local git = leader .. "g"
           local toggle = leader .. "u"
           return vim.list_contains({
             code, code .. "a", code .. "c", code .. "d", code .. "l", code .. "r",
+            find, find .. "f", find .. "F", find .. "g", find .. "r", find .. "b", find .. "h", leader .. "/",
             git, git .. "d",
             toggle, toggle .. "h",
             "gd", "gD", "gy", "gI", "gr", "gK",
-            "[d", "]d", "[h", "]h",
+            "[d", "]d", "[w", "]w", "[e", "]e", "[h", "]h",
             "zK", "zR", "zM",
             ${builtins.concatStringsSep ", " (map builtins.toJSON (builtins.attrNames builtinFoldHints))},
           }, key)

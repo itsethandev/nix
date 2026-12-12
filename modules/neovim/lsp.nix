@@ -23,6 +23,18 @@
       end, { desc = "Line diagnostics" })
       vim.keymap.set("n", "<leader>cl", "<cmd>checkhealth vim.lsp<cr>", { desc = "LSP info" })
 
+      for _, map in ipairs({
+        { "]w", "WARN", 1, "Next warning" },
+        { "[w", "WARN", -1, "Previous warning" },
+        { "]e", "ERROR", 1, "Next error" },
+        { "[e", "ERROR", -1, "Previous error" },
+      }) do
+        local key, severity, direction, desc = unpack(map)
+        vim.keymap.set("n", key, function()
+          vim.diagnostic.jump({ count = direction * vim.v.count1, severity = vim.diagnostic.severity[severity] })
+        end, { desc = desc })
+      end
+
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("LspKeymaps", { clear = true }),
         callback = function(event)
