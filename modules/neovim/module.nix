@@ -43,6 +43,17 @@
           ignorecase = true;
           smartcase = true;
 
+          # Folding
+          # foldtext = "";
+          fillchars = {
+            fold = " ";
+            foldopen = "";
+            foldclose = "";
+            foldsep = " ";
+            foldinner = " ";
+          };
+          foldcolumn = "auto:1";
+
           # Misc
           scrolloff = 8;
           termguicolors = true;
@@ -59,6 +70,25 @@
           laststatus = 3;
           timeoutlen = 300;
         };
+        plugins = {
+          treesitter = {
+            enable = true;
+            highlight.enable = true;
+            indent.enable = true;
+            folding.enable = true;
+          };
+        };
+        extraConfigLuaPost = ''
+          for _, group in ipairs({
+            "LineNr",
+            "LineNrAbove",
+            "LineNrBelow",
+            "SignColumn",
+            "FoldColumn",
+          }) do
+            vim.cmd.highlight(group .. " guibg=bg")
+          end
+        '';
       };
     };
   };
