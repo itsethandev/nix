@@ -1,41 +1,30 @@
 {inputs, ...}: let
   overlay = final: prev: {
     opencode = prev.opencode.overrideAttrs (finalAttrs: old: {
-      version = "2.3.2";
+      version = "2.5.1";
       src = final.fetchFromGitHub {
         owner = "anomalyco";
         repo = "opencode";
-        tag = "v2.3.2";
-        hash = "sha256-yEdLD000KJPNkuowiy4g+sHV+7dm3xazKTEf15ZIYKs=";
+        tag = "v${finalAttrs.version}";
+        hash = "sha256-X+eH+8sXI22E69d5zDWLtISmPag/T/32Q8qt7euEM2c=";
       };
-      # Use dependency hashes verified with the pinned nixpkgs toolchain.
-      node_modules = final.callPackage (finalAttrs.src + "/nix/node_modules.nix") (
-        final.lib.optionalAttrs (final.stdenv.hostPlatform.system == "x86_64-linux") {
-          hash = "sha256-TZJtdK3IULtOnbeYjrYZy9U47etQ63V7BplXGVstNPI=";
-        }
-        // final.lib.optionalAttrs (final.stdenv.hostPlatform.system == "aarch64-darwin") {
-          hash = "sha256-5ZAz0jWNhW+7zGfqOLUFFFhMUMxo76djVwixfvcMPhY=";
-        }
-      );
-      installPhase =
+      # The release's dependency hashes do not match the tagged lockfile with our pinned Bun.
+      node_modules = let
+        hashes = {
+          x86_64-linux = "sha256-DnYqeOBQPbAoC2X6xAHTzvKLSrX3ns3y6Asi9fpJAu8=";
+          aarch64-linux = "sha256-kMJT+JS4PHtnV42JpjNrNETRMwcJhG7f2U4n7jb0Nyc=";
+          aarch64-darwin = "sha256-TuLM+ptqNDqsEwFsybaNqzfyIjcTiGVkdumGLA4rLB8=";
+        };
+      in
+        final.callPackage (finalAttrs.src + "/nix/node_modules.nix") {
+          hash = hashes.${final.stdenv.hostPlatform.system};
+        };
+      # The Nix wrapper already puts ripgrep on PATH.
+      buildPhase =
         builtins.replaceStrings
-        ["../web/public/theme.json"]
-        ["../../services/site/public/v1/docs/theme.json"]
-        old.installPhase;
-    });
-    opencode-desktop = prev.opencode-desktop.overrideAttrs (old: {
-      # OpenCode 2.3.2's electron-builder predates this signing option.
-      postPatch =
-        builtins.replaceStrings
-        [
-          ''
-            # postFixup signs with rcodesign; codesign is unavailable in the sandbox.
-            substituteInPlace packages/desktop/electron-builder.config.ts \
-              --replace-fail 'resetAdHocDarwinSignature: true' 'resetAdHocDarwinSignature: false'
-          ''
-        ]
-        [""]
-        old.postPatch;
+        ["--single --skip-install"]
+        ["--single --skip-install --skip-ripgrep"]
+        old.buildPhase;
     });
   };
 in {
