@@ -92,6 +92,11 @@
             vim.api.nvim_set_hl(0, group, vim.tbl_extend("force", hl, changes))
           end
 
+          local panel = vim.api.nvim_get_hl(0, { name = "NormalFloat", link = false })
+          local muted = vim.api.nvim_get_hl(0, { name = "Comment", link = false })
+          update_highlight("FloatBorder", { fg = muted.fg, bg = panel.bg })
+          update_highlight("FloatTitle", { fg = panel.fg, bg = panel.bg, bold = true })
+
           local yellow = "${yellow}"
           for _, group in ipairs({ "DiagnosticWarn", "DiagnosticFloatingWarn" }) do
             update_highlight(group, { fg = yellow, ctermfg = 11 })
