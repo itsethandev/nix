@@ -31,7 +31,6 @@
           signcolumn = "yes";
 
           # Whitespace
-          fillchars.eob = " ";
           list = true;
           listchars = lib.mapAttrs (_: lib.mkDefault) {
             tab = "» ";
@@ -44,8 +43,8 @@
           smartcase = true;
 
           # Folding
-          # foldtext = "";
           fillchars = {
+            eob = " ";
             fold = " ";
             foldopen = "";
             foldclose = "";
@@ -53,6 +52,8 @@
             foldinner = " ";
           };
           foldcolumn = "auto:1";
+          foldenable = true;
+          foldlevelstart = 1;
 
           # Misc
           scrolloff = 8;
@@ -75,7 +76,20 @@
             enable = true;
             highlight.enable = true;
             indent.enable = true;
-            folding.enable = true;
+          };
+          nvim-ufo = {
+            enable = true;
+            settings.provider_selector = ''
+              function()
+                return { "treesitter", "indent" }
+              end
+            '';
+            luaConfig.post = ''
+              local ufo = require("ufo")
+              vim.keymap.set("n", "zR", ufo.openAllFolds, { desc = "Open all folds" })
+              vim.keymap.set("n", "zM", ufo.closeAllFolds, { desc = "Close all folds" })
+              vim.keymap.set("n", "zK", ufo.peekFoldedLinesUnderCursor, { desc = "Preview folded lines" })
+            '';
           };
         };
         extraConfigLuaPost = ''
