@@ -78,6 +78,49 @@
           };
         };
         extraConfigLuaPost = ''
+          local default_wrap = vim.o.wrap
+          local wrap_all
+
+          local function editing_window(win)
+            return vim.api.nvim_win_get_config(win).relative == ""
+              and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ""
+          end
+
+          local function apply_wrap(win)
+            if editing_window(win) then
+              local buf = vim.api.nvim_win_get_buf(win)
+              local wrap = vim.F.if_nil(vim.b[buf].visual_wrap, wrap_all)
+              if wrap ~= nil then
+                vim.wo[win][0].wrap = wrap
+              end
+            end
+          end
+
+          vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
+            group = vim.api.nvim_create_augroup("VisualWrap", { clear = true }),
+            callback = function()
+              apply_wrap(vim.api.nvim_get_current_win())
+            end,
+          })
+          vim.keymap.set("n", "<leader>uw", function()
+            local win = vim.api.nvim_get_current_win()
+            if not editing_window(win) then return end
+            local buf = vim.api.nvim_get_current_buf()
+            vim.b[buf].visual_wrap = not vim.wo[win].wrap
+            for _, view in ipairs(vim.fn.win_findbuf(buf)) do
+              apply_wrap(view)
+            end
+          end, { desc = "Toggle visual wrap" })
+          vim.keymap.set("n", "<leader>uW", function()
+            wrap_all = not vim.F.if_nil(wrap_all, default_wrap)
+            for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+              vim.b[buf].visual_wrap = nil
+            end
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+              apply_wrap(win)
+            end
+          end, { desc = "Toggle visual wrap globally" })
+
           for _, group in ipairs({
             "LineNr",
             "LineNrAbove",
