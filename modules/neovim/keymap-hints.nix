@@ -1,11 +1,21 @@
 {
-  flake.modules.homeManager.neovim.programs.nixvim.plugins.which-key = {
+  flake.modules.homeManager.neovim.programs.nixvim.plugins.which-key = let
+    builtinFoldHints = {
+      za = "Toggle fold";
+      zA = "Toggle fold recursively";
+      zo = "Open fold";
+      zO = "Open fold recursively";
+      zc = "Close fold";
+      zC = "Close fold recursively";
+      zv = "Reveal cursor line";
+    };
+  in {
     enable = true;
     settings = {
       triggers = map (key: {
         __unkeyed-1 = key;
         mode = "n";
-      }) ["<leader>c" "<leader>g" "<leader>u" "g" "[" "]"];
+      }) ["<leader>c" "<leader>g" "<leader>u" "g" "[" "]" "z"];
 
       plugins = {
         marks = false;
@@ -14,20 +24,26 @@
         presets = false;
       };
 
-      spec = [
-        {
-          __unkeyed-1 = "<leader>c";
-          group = "Code";
-        }
-        {
-          __unkeyed-1 = "<leader>g";
-          group = "Git";
-        }
-        {
-          __unkeyed-1 = "<leader>u";
-          group = "Toggle";
-        }
-      ];
+      spec =
+        [
+          {
+            __unkeyed-1 = "<leader>c";
+            group = "Code";
+          }
+          {
+            __unkeyed-1 = "<leader>g";
+            group = "Git";
+          }
+          {
+            __unkeyed-1 = "<leader>u";
+            group = "Toggle";
+          }
+        ]
+        ++ builtins.attrValues (builtins.mapAttrs (key: desc: {
+            __unkeyed-1 = key;
+            inherit desc;
+          })
+          builtinFoldHints);
 
       filter.__raw = ''
         function(mapping)
@@ -42,6 +58,8 @@
             toggle, toggle .. "h",
             "gd", "gD", "gy", "gI", "gr", "gK",
             "[d", "]d", "[h", "]h",
+            "zK", "zR", "zM",
+            ${builtins.concatStringsSep ", " (map builtins.toJSON (builtins.attrNames builtinFoldHints))},
           }, key)
         end
       '';
