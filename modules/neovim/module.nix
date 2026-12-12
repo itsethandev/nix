@@ -70,6 +70,7 @@
           timeoutlen = 300;
         };
         plugins = {
+          mini-icons.enable = true;
           treesitter = {
             enable = true;
             highlight.enable = true;
