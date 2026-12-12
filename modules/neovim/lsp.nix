@@ -23,6 +23,37 @@
       end, { desc = "Line diagnostics" })
       vim.keymap.set("n", "<leader>cl", "<cmd>checkhealth vim.lsp<cr>", { desc = "LSP info" })
 
+      vim.keymap.set("n", "<leader>ud", function()
+        local filter = { bufnr = vim.api.nvim_get_current_buf() }
+        vim.diagnostic.enable(not vim.diagnostic.is_enabled(filter), filter)
+      end, { desc = "Toggle diagnostics" })
+
+      vim.keymap.set("n", "<leader>uH", function()
+        vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
+      end, { desc = "Toggle inlay hints globally" })
+
+      -- A native global disable for diagnostics or CodeLens cannot be overridden in one buffer.
+      local visibility = vim.api.nvim_create_augroup("BufferVisibilityDefaults", { clear = true })
+      local function global_visibility(key, feature, desc)
+        local enabled = true
+        vim.keymap.set("n", key, function()
+          enabled = not enabled
+          for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+            feature.enable(enabled, { bufnr = bufnr })
+          end
+        end, { desc = desc })
+        vim.api.nvim_create_autocmd("BufNew", {
+          group = visibility,
+          callback = function(event)
+            if not enabled then
+              feature.enable(false, { bufnr = event.buf })
+            end
+          end,
+        })
+      end
+      global_visibility("<leader>uD", vim.diagnostic, "Toggle diagnostics globally")
+      global_visibility("<leader>uL", vim.lsp.codelens, "Toggle CodeLens globally")
+
       for _, map in ipairs({
         { "]w", "WARN", 1, "Next warning" },
         { "[w", "WARN", -1, "Previous warning" },

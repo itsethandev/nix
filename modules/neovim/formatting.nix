@@ -12,7 +12,7 @@
           };
           format_on_save.__raw = ''
             function(bufnr)
-              if not vim.b[bufnr].autoformat_disabled then
+              if not vim.F.if_nil(vim.b[bufnr].autoformat_disabled, vim.g.autoformat_disabled) then
                 return {}
               end
             end
@@ -90,9 +90,16 @@
             conform.format({ async = true })
           end, { desc = "Format buffer" })
           vim.keymap.set("n", "<leader>uf", function()
-            vim.b.autoformat_disabled = not vim.b.autoformat_disabled
+            vim.b.autoformat_disabled = not vim.F.if_nil(vim.b.autoformat_disabled, vim.g.autoformat_disabled)
             vim.notify("Format on save " .. (vim.b.autoformat_disabled and "off" or "on") .. " for this buffer")
           end, { desc = "Toggle format on save" })
+          vim.keymap.set("n", "<leader>uF", function()
+            vim.g.autoformat_disabled = not vim.g.autoformat_disabled
+            for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+              vim.b[bufnr].autoformat_disabled = nil
+            end
+            vim.notify("Format on save " .. (vim.g.autoformat_disabled and "off" or "on") .. " globally")
+          end, { desc = "Toggle format on save globally" })
         '';
       };
     };
