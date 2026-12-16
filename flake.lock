@@ -219,6 +219,26 @@
         "type": "gitlab"
       }
     },
+    "helium": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797461261,
+        "narHash": "sha256-PTK92FjJyj13yQ3mvGHYCA3oA99UpJMEIaadqD2A6Ew=",
+        "owner": "amaanq",
+        "repo": "helium-flake",
+        "rev": "cee2106c0e9cc57598fe6b44243a5b0e47ddef78",
+        "type": "github"
+      },
+      "original": {
+        "owner": "amaanq",
+        "repo": "helium-flake",
+        "type": "github"
+      }
+    },
     "hex": {
       "inputs": {
         "home-manager": [
@@ -472,6 +492,7 @@
       "inputs": {
         "barnyard": "barnyard",
         "flake-parts": "flake-parts",
+        "helium": "helium",
         "hex": "hex",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
