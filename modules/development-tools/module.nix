@@ -5,7 +5,7 @@
     ...
   }: {
     home.packages = with pkgs;
-      [fd gh jq tlrc unzip zip]
+      [fd gh google-cloud-sdk jq tlrc unzip zip]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ripgrep zk];
   };
 }
