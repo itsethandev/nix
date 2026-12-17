@@ -76,6 +76,7 @@
       allowedTCPPorts = [22 3000 5173 5520 6419 8521 25565 38281 445];
       allowedUDPPorts = [22 3000 5173 5520 6419 25565 38281];
     };
+    services.gnome.gnome-keyring.enable = true;
     services.greetd.settings.initial_session = {
       user = "ethan";
       command = "${pkgs.uwsm}/bin/uwsm start -e -D Hyprland hyprland.desktop";
