@@ -85,6 +85,8 @@ Directional navigation uses `H`, `J`, `K`, and `L` for left, down, up, and right
 | `Super + Ctrl + V` | Hold to mute only Discord (requires its Push to Mute keybind and Voice Activity mode) |
 | `Super + Ctrl + P` | Take an immediate screenshot of the current monitor |
 | `Super + Ctrl + Alt + P` | Toggle the frozen screenshot picker: drag a region, click a window, or click background for the monitor; press `E` or `A` before selecting to annotate |
+| `Super + Ctrl + R` | Start or stop a Hex annotation recording |
+| `Super + Ctrl + Alt + R` | Toggle the pen during a Hex recording, or start recording with the pen enabled |
 
 ## Keyboard macro hotkeys
 
