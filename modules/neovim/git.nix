@@ -1,5 +1,20 @@
 {
-  flake.modules.homeManager.neovim.programs.nixvim = {
+  flake.modules.homeManager.neovim.programs.nixvim = let
+    diffColors = {
+      line_insert = "#213f30";
+      line_delete = "#50292e";
+      char_insert = "#296442";
+      char_delete = "#853841";
+    };
+  in {
+    highlightOverride = {
+      GitSignsAddPreview.bg = diffColors.line_insert;
+      GitSignsDeleteVirtLn.bg = diffColors.line_delete;
+      GitSignsAddInline.bg = diffColors.char_insert;
+      GitSignsChangeInline.bg = diffColors.char_insert;
+      GitSignsDeleteVirtLnInline.bg = diffColors.char_delete;
+    };
+
     plugins.gitsigns = {
       enable = true;
       settings = let
@@ -32,6 +47,7 @@
 
     plugins.codediff = {
       enable = true;
+      settings.highlights = diffColors;
       settings.keymaps = {
         view = {
           prev_hunk = "[h";
