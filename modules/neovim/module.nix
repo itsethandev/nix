@@ -77,6 +77,7 @@
         };
         plugins = {
           mini-icons.enable = true;
+          mini-pairs.enable = true;
           mini-indentscope = {
             enable = true;
             settings = {
