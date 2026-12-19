@@ -10,17 +10,21 @@
           topdelete.text = "-";
         };
       in {
+        base = "HEAD";
         inherit signs;
-        signs_staged = signs;
+        signs_staged_enable = false;
         on_attach.__raw = ''
           function(bufnr)
             local gitsigns = require("gitsigns")
             vim.keymap.set("n", "[h", function()
-              gitsigns.nav_hunk("prev", { target = "all" })
+              gitsigns.nav_hunk("prev")
             end, { buffer = bufnr, desc = "Previous Git hunk" })
             vim.keymap.set("n", "]h", function()
-              gitsigns.nav_hunk("next", { target = "all" })
+              gitsigns.nav_hunk("next")
             end, { buffer = bufnr, desc = "Next Git hunk" })
+            vim.keymap.set("n", "<leader>gp", gitsigns.preview_hunk_inline, {
+              buffer = bufnr, desc = "Preview Git hunk inline",
+            })
           end
         '';
       };
@@ -28,9 +32,28 @@
 
     plugins.codediff = {
       enable = true;
-      settings.keymaps.view = {
-        prev_hunk = "[h";
-        next_hunk = "]h";
+      settings.keymaps = {
+        view = {
+          prev_hunk = "[h";
+          next_hunk = "]h";
+          diff_get = false;
+          diff_put = false;
+          toggle_stage = false;
+          stage_hunk = false;
+          unstage_hunk = false;
+          discard_hunk = false;
+        };
+        explorer = {
+          stage_all = false;
+          unstage_all = false;
+          restore = false;
+        };
+        conflict = {
+          discard = false;
+          discard_all = false;
+          diffget_incoming = false;
+          diffget_current = false;
+        };
       };
     };
 
@@ -51,7 +74,13 @@
             end
           end
         '';
-        options.desc = "Toggle unified Git diff";
+        options.desc = "Toggle file Git diff";
+      }
+      {
+        mode = "n";
+        key = "<leader>gD";
+        action = "<cmd>CodeDiff --inline HEAD<cr>";
+        options.desc = "Open project Git diff";
       }
     ];
   };
