@@ -70,8 +70,30 @@
           showtabline = 0;
           timeoutlen = 300;
         };
+        highlightOverride.MiniIndentscopeSymbol.link = "Comment";
         plugins = {
           mini-icons.enable = true;
+          mini-indentscope = {
+            enable = true;
+            settings = {
+              symbol = "│";
+              options.indent_at_cursor = false;
+              draw = {
+                animation.__raw = ''require("mini.indentscope").gen_animation.none()'';
+                predicate.__raw = ''
+                  function(scope)
+                    return vim.bo.buftype == "" and not scope.body.is_incomplete
+                  end
+                '';
+              };
+              mappings = {
+                goto_top = "";
+                goto_bottom = "";
+                object_scope = "";
+                object_scope_with_border = "";
+              };
+            };
+          };
           treesitter = {
             enable = true;
             highlight.enable = true;

@@ -2,7 +2,7 @@
 
 The Home Manager module sets Neovim as the default editor with `vi` and `vim` aliases, language servers, formatting, folding, file navigation, and WhichKey hints.
 
-Buffers open with all folds expanded. Only closed folds show a chevron in the gutter. Use `za` to toggle a fold, `zM` to close all folds, `zR` to open them, and `zK` to preview a closed fold.
+A single vertical guide marks the current indentation block. Buffers open with all folds expanded. Only closed folds show a chevron in the gutter. Use `za` to toggle a fold, `zM` to close all folds, `zR` to open them, and `zK` to preview a closed fold.
 
 Use `[b` and `]b` to move between buffers and `Space fb` to pick one. `Space bd` closes the current buffer. `Space bo` closes other unmodified file buffers, keeping unsaved edits and terminals open.
 
