@@ -70,7 +70,11 @@
           showtabline = 0;
           timeoutlen = 300;
         };
-        highlightOverride.MiniIndentscopeSymbol.link = "Comment";
+        highlightOverride = {
+          MiniIndentscopeSymbol.link = "Comment";
+          "@markup.link.label.javascript".link = "Normal";
+          "@markup.link.label.tsx".link = "Normal";
+        };
         plugins = {
           mini-icons.enable = true;
           mini-indentscope = {
