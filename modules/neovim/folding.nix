@@ -4,7 +4,7 @@
       opts = lib.mapAttrs (_: lib.mkDefault) {
         fillchars = {
           fold = " ";
-          foldopen = "";
+          foldopen = " ";
           foldclose = "";
           foldsep = " ";
           foldinner = " ";
