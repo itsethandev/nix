@@ -104,6 +104,18 @@
             highlight.enable = true;
             indent.enable = true;
           };
+          ts-autotag = {
+            enable = true;
+            settings = {
+              opts = {
+                enable_close = false;
+                enable_rename = false;
+              };
+              per_filetype = lib.genAttrs ["html" "javascriptreact" "typescriptreact"] (_: {
+                enable_close = true;
+              });
+            };
+          };
         };
         extraConfigLuaPost = ''
           local default_wrap = vim.o.wrap

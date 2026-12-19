@@ -4,7 +4,7 @@ The Home Manager module sets Neovim as the default editor with `vi` and `vim` al
 
 A single vertical guide marks the current indentation block. Buffers open with all folds expanded. Only closed folds show a chevron in the gutter. Use `za` to toggle a fold, `zM` to close all folds, `zR` to open them, and `zK` to preview a closed fold.
 
-Insert mode automatically pairs parentheses, square brackets, braces, single and double quotes, and backticks. Angle brackets stay unpaired.
+Insert mode automatically pairs parentheses, square brackets, braces, single and double quotes, and backticks. In HTML, JSX, and TSX, typing `>` completes an opening tag and inserts its closing tag.
 
 In JSX and TSX, link destinations are underlined and anchor labels use normal text.
 
