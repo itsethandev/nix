@@ -67,6 +67,7 @@
           cursorline = true;
           virtualedit = "block";
           laststatus = 3;
+          showtabline = 0;
           timeoutlen = 300;
         };
         plugins = {

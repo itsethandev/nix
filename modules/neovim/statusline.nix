@@ -7,6 +7,7 @@
         content.active.__raw = ''
           function()
             local mode, mode_hl = MiniStatusline.section_mode({ trunc_width = 60 })
+            local diff = require("codediff.ui.lifecycle").get_session(vim.api.nvim_get_current_tabpage())
             local git = vim.b.gitsigns_status_dict or {}
             local branch = (vim.b.gitsigns_head or ""):gsub("%%", "%%%%")
             local name = vim.api.nvim_buf_get_name(0)
@@ -23,6 +24,7 @@
 
             return MiniStatusline.combine_groups({
               { hl = mode_hl, strings = { mode:upper() } },
+              { hl = "DiagnosticInfo", strings = { diff and "DIFF" or "" } },
               { hl = "StatusLine", strings = { branch } },
               { hl = "StatusLine", strings = { filename .. modified } },
               "%=",
