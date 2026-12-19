@@ -22,19 +22,6 @@
             return { "treesitter", "indent" }
           end
         '';
-        settings.close_fold_kinds_for_ft = let
-          react = [
-            "jsx_element"
-            "arguments"
-            "arrow_function"
-            "array"
-            "function_declaration"
-          ];
-        in {
-          nix = ["indented_string_expression"];
-          javascriptreact = react;
-          typescriptreact = react;
-        };
         luaConfig.post = ''
           local ufo = require("ufo")
           vim.keymap.set("n", "zR", ufo.openAllFolds, { desc = "Open all folds" })
