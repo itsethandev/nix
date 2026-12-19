@@ -1,8 +1,6 @@
 {
   flake.modules.homeManager.neovim.programs.nixvim = {
     plugins.lspconfig.enable = true;
-    lsp.codelens.enable = true;
-    lsp.inlayHints.enable = true;
     lsp.servers = {
       cssls.enable = true;
       html.enable = true;
@@ -79,22 +77,23 @@
       })
 
       local function global_visibility(key, feature, desc)
-        local enabled = true
+        local default = feature.is_enabled()
+        local enabled = default
         vim.keymap.set("n", key, function()
           enabled = not enabled
           for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-              if feature == vim.lsp.codelens and review_lenses[bufnr] ~= nil then
-                review_lenses[bufnr] = enabled
-              else
-                feature.enable(enabled, { bufnr = bufnr })
-              end
+            if feature == vim.lsp.codelens and review_lenses[bufnr] ~= nil then
+              review_lenses[bufnr] = enabled
+            else
+              feature.enable(enabled, { bufnr = bufnr })
+            end
           end
         end, { desc = desc })
         vim.api.nvim_create_autocmd("BufNew", {
           group = visibility,
           callback = function(event)
-            if not enabled then
-              feature.enable(false, { bufnr = event.buf })
+            if enabled ~= default then
+              feature.enable(enabled, { bufnr = event.buf })
             end
           end,
         })

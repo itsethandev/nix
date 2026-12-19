@@ -4,6 +4,8 @@ The Home Manager module sets Neovim as the default editor with `vi` and `vim` al
 
 A single vertical guide marks the current indentation block. Buffers open with all folds expanded. Only closed folds show a chevron in the gutter. Use `za` to toggle a fold, `zM` to close all folds, `zR` to open them, and `zK` to preview a closed fold.
 
+Inlay hints and CodeLens start off. Toggle them in the current buffer with `Space uh` and `Space ul`, or globally with `Space uH` and `Space uL`.
+
 Use `[b` and `]b` to move between buffers and `Space fb` to pick one. `Space bd` closes the current buffer. `Space bo` closes other unmodified file buffers, keeping unsaved edits and terminals open.
 
 Git reviews compare tracked files with `HEAD`, combining staged and unstaged changes. Use `Space gd` for the current file, `Space gD` for the project, and `Space gp` to preview a hunk inline. Move between hunks with `[h` and `]h`, or between files in the explorer with `[f` and `]f`.
