@@ -6,6 +6,6 @@ Use `[b` and `]b` to move between buffers and `Space fb` to pick one. `Space bd`
 
 Git reviews compare tracked files with `HEAD`, combining staged and unstaged changes. Use `Space gd` for the current file, `Space gD` for the project, and `Space gp` to preview a hunk inline. Move between hunks with `[h` and `]h`, or between files in the explorer with `[f` and `]f`.
 
-The tabline is hidden. The statusline shows `DIFF` in CodeDiff tabs. Diffs and inline previews tint added lines green and deleted lines red, using the terminal palette when Stylix is enabled.
+The tabline is hidden. CodeDiff tabs show `DIFF` in the statusline and hide CodeLens until you return to editing. Diffs and inline previews tint added lines green and deleted lines red, using the terminal palette when Stylix is enabled.
 
 In CodeDiff, `t` switches layouts, `gc` toggles compact mode, and `q` closes the review. Staging, unstaging, discarding changes, and transferring hunks have no CodeDiff shortcuts.

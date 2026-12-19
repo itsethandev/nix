@@ -34,12 +34,60 @@
 
       -- A native global disable for diagnostics or CodeLens cannot be overridden in one buffer.
       local visibility = vim.api.nvim_create_augroup("BufferVisibilityDefaults", { clear = true })
+      -- CodeLens is buffer-local, but the same buffer can be open in both tabs.
+      local review_lenses = {}
+      local function sync_review_lenses()
+        local tab = vim.api.nvim_get_current_tabpage()
+        local visible = {}
+        if vim.t.reviewing_diff then
+          for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
+            local buf = vim.api.nvim_win_get_buf(win)
+            if vim.bo[buf].buftype == "" then
+              visible[buf] = true
+              if review_lenses[buf] == nil then
+                local filter = { bufnr = buf }
+                review_lenses[buf] = vim.lsp.codelens.is_enabled(filter)
+                vim.lsp.codelens.enable(false, filter)
+              end
+            end
+          end
+        end
+        for buf, enabled in pairs(review_lenses) do
+          if not visible[buf] then
+            if vim.api.nvim_buf_is_valid(buf) then
+              vim.lsp.codelens.enable(enabled, { bufnr = buf })
+            end
+            review_lenses[buf] = nil
+          end
+        end
+      end
+      vim.api.nvim_create_autocmd({ "TabEnter", "BufWinEnter" }, {
+        group = visibility,
+        callback = sync_review_lenses,
+      })
+      vim.api.nvim_create_autocmd("User", {
+        group = visibility,
+        pattern = { "CodeDiffOpen", "CodeDiffClose" },
+        callback = function(event)
+          -- CodeDiffOpen can fire before the asynchronous session is ready.
+          local tab = event.data.tabpage
+          if vim.api.nvim_tabpage_is_valid(tab) then
+            vim.t[tab].reviewing_diff = event.match == "CodeDiffOpen"
+          end
+          sync_review_lenses()
+        end,
+      })
+
       local function global_visibility(key, feature, desc)
         local enabled = true
         vim.keymap.set("n", key, function()
           enabled = not enabled
           for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-            feature.enable(enabled, { bufnr = bufnr })
+              if feature == vim.lsp.codelens and review_lenses[bufnr] ~= nil then
+                review_lenses[bufnr] = enabled
+              else
+                feature.enable(enabled, { bufnr = bufnr })
+              end
           end
         end, { desc = desc })
         vim.api.nvim_create_autocmd("BufNew", {
@@ -85,6 +133,10 @@
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
             end, "Toggle inlay hints" },
             { "<leader>ul", "codeLens", function()
+              if review_lenses[event.buf] ~= nil then
+                review_lenses[event.buf] = not review_lenses[event.buf]
+                return
+              end
               local filter = { bufnr = event.buf }
               vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled(filter), filter)
             end, "Toggle CodeLens" },
