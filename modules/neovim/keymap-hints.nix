@@ -9,6 +9,7 @@
       zC = "Close fold recursively";
       zv = "Reveal cursor line";
     };
+    icons = icon: color: map (pattern: {inherit pattern icon color;});
   in {
     enable = true;
     settings = {
@@ -23,6 +24,25 @@
         spelling.enabled = false;
         presets = false;
       };
+
+      # Match the feature before WhichKey falls back to the buffer type or words like "toggle".
+      icons.rules =
+        (map (pattern: {
+          inherit pattern;
+          cat = "filetype";
+          name = "git";
+        }) ["%f[%a]git" "hunk"])
+        ++ icons "󱖫" "green" ["diagnostic"]
+        ++ icons "" "yellow" ["warning"]
+        ++ icons "" "red" ["error"]
+        ++ icons "" "cyan" ["format"]
+        ++ icons "󰍉" "blue" ["codelens"]
+        ++ icons "󰌵" "yellow" ["inlay hints"]
+        ++ icons "󰖶" "cyan" ["visual wrap"]
+        ++ icons "" "purple" ["fold" "reveal cursor line"]
+        ++ icons "" "green" ["^find" "^grep"]
+        ++ icons "" "orange" ["^code" "^go to" "^lsp" "^rename" "^signature"]
+        ++ icons "" "yellow" ["^toggle$"];
 
       spec =
         [
