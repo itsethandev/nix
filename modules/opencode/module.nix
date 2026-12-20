@@ -1,24 +1,29 @@
 {inputs, ...}: let
-  overlay = final: _: let
-    version = "2.6.6";
-    src = final.fetchFromGitHub {
-      owner = "anomalyco";
-      repo = "opencode";
-      tag = "v${version}";
-      hash = "sha256-auOGbFQFl1APLnj6zF1GBdrsuwi7ee1/k46HgS/+O/4=";
-    };
-  in {
-    opencode = (final.callPackage (src + "/nix/opencode.nix") {}).overrideAttrs {
-      # Upstream appends "+dirty" when building outside its flake.
-      inherit version;
+  overlay = final: prev: let
+    upstream = inputs.opencode.overlays.default final prev;
+    # Keep the release version without the flake's commit suffix.
+    opencode = upstream.opencode.overrideAttrs (old: {
+      version = final.lib.head (final.lib.splitString "+" old.version);
       __intentionallyOverridingVersion = true;
-    };
-    opencode-desktop = final.callPackage (src + "/nix/desktop.nix") {
+    });
+    desktop = upstream.opencode-desktop.override {
+      inherit opencode;
       # The release's hashes.json still points to an older Rune revision.
-      desktopHashes = final.lib.recursiveUpdate (final.lib.importJSON (src + "/nix/hashes.json")).desktop {
+      desktopHashes = final.lib.recursiveUpdate (final.lib.importJSON "${inputs.opencode}/nix/hashes.json").desktop {
         cargoGit."https://github.com/anomalyco/rune#be9106a4ece0e1b6c0dcfface706f5f8272f8732" = "sha256-1910Zrc6xcPbNe8SadENjexA6NdXeo3gdGVJWoLD9oo=";
       };
     };
+  in {
+    inherit opencode;
+    opencode-desktop = desktop.overrideAttrs (old: {
+      # Linux release builds require both browser engine revision 71 archive pins.
+      env =
+        old.env
+        // final.lib.optionalAttrs (final.stdenv.hostPlatform.system == "x86_64-linux") {
+          OPENCODE_BROWSER_ENGINE_TRUST = "sha256:d73f93f74dfbd2cd3c46975eb06091d4580b5ef5410a0695c491d7d8c0df6122";
+          OPENCODE_BROWSER_CEF_TRUST = "sha256:ee19d19d4f5c6d23def5fd7f10172f4717e8cbbd84196ebdc5eaba1ddf1af5b1";
+        };
+    });
   };
 in {
   flake.overlays.opencode = overlay;
