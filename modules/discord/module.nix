@@ -9,6 +9,7 @@
     wayland.windowManager.hyprland.settings.bind = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && config.wayland.windowManager.hyprland.enable) (lib.mkAfter [
       {_args = ["SUPER + SHIFT + D" (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} (lib.getExe pkgs.discord)})")];}
       {_args = ["SUPER + CTRL + V" (lib.generators.mkLuaInline "hl.dsp.global(\"discord:discord-push-to-mute\")")];}
+      {_args = ["SUPER + CTRL + ALT + V" (lib.generators.mkLuaInline "hl.dsp.global(\"discord:discord-toggle-mute\")")];}
     ]);
     wayland.windowManager.hyprland.settings.window_rule = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && config.wayland.windowManager.hyprland.enable) (lib.mkOrder 1501 [
       {
