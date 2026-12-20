@@ -24,6 +24,7 @@
         localsend
         networking
         nix
+        opencode
         password-manager
         phone-camera
         recording

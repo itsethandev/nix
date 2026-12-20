@@ -28,6 +28,13 @@
 in {
   flake.overlays.opencode = overlay;
 
+  flake.modules.nixos.opencode = {pkgs, ...}: {
+    programs.nix-ld = {
+      enable = true;
+      libraries = (pkgs.extend overlay).opencode-desktop.nixLdLibraries ++ [pkgs.glib pkgs.expat];
+    };
+  };
+
   flake.modules.homeManager.opencode = {
     config,
     lib,
@@ -37,7 +44,23 @@ in {
   }: let
     opencodePkgs = pkgs.extend overlay;
   in {
-    home.packages = [opencodePkgs.opencode-desktop];
+    home.packages = [
+      (
+        if pkgs.stdenv.hostPlatform.isLinux
+        then
+          pkgs.symlinkJoin {
+            name = opencodePkgs.opencode-desktop.name;
+            paths = [opencodePkgs.opencode-desktop];
+            nativeBuildInputs = [pkgs.makeWrapper];
+            # The downloaded Chromium engine uses its own Vulkan loader.
+            postBuild = ''
+              wrapProgram "$out/bin/opencode-desktop" \
+                --prefix XDG_DATA_DIRS : /run/opengl-driver/share
+            '';
+          }
+        else opencodePkgs.opencode-desktop
+      )
+    ];
 
     programs.opencode = {
       enable = lib.mkDefault true;

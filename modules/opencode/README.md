@@ -1,5 +1,7 @@
 # OpenCode
 
+`modules.nixos.opencode` enables nix-ld with the shared libraries required by the embedded browser. Select it alongside the Home Manager module on NixOS.
+
 `modules.homeManager.opencode` installs OpenCode 2.6.6 (CLI and desktop app) on Linux and macOS, with the shared agent instructions, ItsSkills catalog, and `opencode-mobile-notifications` plugin. The version override is also exported as `overlays.opencode`. Web searches and page fetches are allowed without prompts for all agents by default. Shared instructions encourage proactive web research. The question tool is denied by default.
 
 Herdr integration is added when Herdr is enabled. The CLI enables system notifications, shows large pastes as full text, previews images in the prompt and transcript, and uses the Stylix theme when Stylix is enabled.
