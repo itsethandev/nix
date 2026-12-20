@@ -1,31 +1,24 @@
 {inputs, ...}: let
-  overlay = final: prev: {
-    opencode = prev.opencode.overrideAttrs (finalAttrs: old: {
-      version = "2.5.1";
-      src = final.fetchFromGitHub {
-        owner = "anomalyco";
-        repo = "opencode";
-        tag = "v${finalAttrs.version}";
-        hash = "sha256-X+eH+8sXI22E69d5zDWLtISmPag/T/32Q8qt7euEM2c=";
+  overlay = final: _: let
+    version = "2.6.6";
+    src = final.fetchFromGitHub {
+      owner = "anomalyco";
+      repo = "opencode";
+      tag = "v${version}";
+      hash = "sha256-auOGbFQFl1APLnj6zF1GBdrsuwi7ee1/k46HgS/+O/4=";
+    };
+  in {
+    opencode = (final.callPackage (src + "/nix/opencode.nix") {}).overrideAttrs {
+      # Upstream appends "+dirty" when building outside its flake.
+      inherit version;
+      __intentionallyOverridingVersion = true;
+    };
+    opencode-desktop = final.callPackage (src + "/nix/desktop.nix") {
+      # The release's hashes.json still points to an older Rune revision.
+      desktopHashes = final.lib.recursiveUpdate (final.lib.importJSON (src + "/nix/hashes.json")).desktop {
+        cargoGit."https://github.com/anomalyco/rune#be9106a4ece0e1b6c0dcfface706f5f8272f8732" = "sha256-1910Zrc6xcPbNe8SadENjexA6NdXeo3gdGVJWoLD9oo=";
       };
-      # The release's dependency hashes do not match the tagged lockfile with our pinned Bun.
-      node_modules = let
-        hashes = {
-          x86_64-linux = "sha256-DnYqeOBQPbAoC2X6xAHTzvKLSrX3ns3y6Asi9fpJAu8=";
-          aarch64-linux = "sha256-kMJT+JS4PHtnV42JpjNrNETRMwcJhG7f2U4n7jb0Nyc=";
-          aarch64-darwin = "sha256-TuLM+ptqNDqsEwFsybaNqzfyIjcTiGVkdumGLA4rLB8=";
-        };
-      in
-        final.callPackage (finalAttrs.src + "/nix/node_modules.nix") {
-          hash = hashes.${final.stdenv.hostPlatform.system};
-        };
-      # The Nix wrapper already puts ripgrep on PATH.
-      buildPhase =
-        builtins.replaceStrings
-        ["--single --skip-install"]
-        ["--single --skip-install --skip-ripgrep"]
-        old.buildPhase;
-    });
+    };
   };
 in {
   flake.overlays.opencode = overlay;
