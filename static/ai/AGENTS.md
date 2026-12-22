@@ -12,6 +12,10 @@ After completing and verifying a requested change, commit only the files belongi
 
 All agents have standing permission to search the public web and fetch public pages without asking. Research proactively when current documentation, API behavior, recent changes, or uncertainty could affect the work. Prefer primary sources and verify important claims against them. Keep private data and secrets out of queries and requests; this permission does not authorize spending or remote writes.
 
+## Tailnet access
+
+Prefer running dev servers and sharing local service URLs over my Tailscale tailnet using MagicDNS. Preserve localhost when required for compatibility. Avoid exposing services beyond the tailnet.
+
 ## Design for simplicity
 
 When integrating a change, don't bolt it onto the existing design. Redesign as if the requirement had been a foundational assumption from the start. Ask: "If we were writing this from scratch with this new requirement, what would we build?"
