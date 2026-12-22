@@ -16,6 +16,10 @@
   in {
     inherit opencode;
     opencode-desktop = desktop.overrideAttrs (old: {
+      # Ghostty's Darwin build calls xcrun nmedit; upstream only adds libtool.
+      nativeBuildInputs =
+        old.nativeBuildInputs
+        ++ final.lib.optionals final.stdenv.hostPlatform.isDarwin [final.buildPackages.cctools];
       # Linux release builds require both browser engine revision 71 archive pins.
       env =
         old.env
