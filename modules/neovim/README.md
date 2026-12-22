@@ -8,6 +8,8 @@ Insert mode automatically pairs parentheses, square brackets, braces, single and
 
 In JSX and TSX, link destinations are underlined and anchor labels use normal text.
 
+Blood files (`.blood`) use Tree-sitter highlighting and indentation, with `gc` for line comments. On `x86_64-linux`, `blood lsp` provides hover information, go-to-definition, and symbol search.
+
 Inlay hints and CodeLens start off. Toggle them in the current buffer with `Space uh` and `Space ul`, or globally with `Space uH` and `Space uL`.
 
 Use `[b` and `]b` to move between buffers and `Space fb` to pick one. `Space bd` closes the current buffer. `Space bo` closes other unmodified file buffers, keeping unsaved edits and terminals open.
