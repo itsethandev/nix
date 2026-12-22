@@ -53,6 +53,7 @@
       };
       plymouth.enable = true;
     };
+    environment.systemPackages = [inputs.blood.packages.${pkgs.stdenv.hostPlatform.system}.default];
     hardware.bluetooth.enable = true;
     i18n.defaultLocale = "en_US.UTF-8";
     networking.hostName = "turing";

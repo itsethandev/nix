@@ -88,6 +88,26 @@
         "type": "github"
       }
     },
+    "blood": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797974145,
+        "narHash": "sha256-EMrakQPGxnNcKDP3h3JZ55sVHmVLi3+NiybDkNfE6Zc=",
+        "owner": "itsethandev",
+        "repo": "blood-flake",
+        "rev": "b8dec0b156475c29e8618276f6f6edb381272b2e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "itsethandev",
+        "repo": "blood-flake",
+        "type": "github"
+      }
+    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -512,6 +532,7 @@
     "root": {
       "inputs": {
         "barnyard": "barnyard",
+        "blood": "blood",
         "flake-parts": "flake-parts",
         "helium": "helium",
         "hex": "hex",

@@ -29,6 +29,10 @@
       url = "github:ItsEthanDev/barnyard-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    blood = {
+      url = "github:itsethandev/blood-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixvim.url = "github:nix-community/nixvim";
     opencode = {
       url = "github:anomalyco/opencode/v2.6.6";
