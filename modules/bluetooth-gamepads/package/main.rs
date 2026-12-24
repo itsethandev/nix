@@ -1,8 +1,9 @@
 mod linux;
 mod policy;
+mod timing;
 
-use linux::{Device, Link};
-use policy::{Sample, Stats, WINDOW};
+use linux::Device;
+use policy::{Decision, Sample, Stats, Step, WINDOW};
 use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::fs;
@@ -10,25 +11,28 @@ use std::io;
 use std::path::Path;
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
+use timing::Timing;
 
 struct Pad {
     device: Device,
     sample: Sample,
     stats: Option<Stats>,
-    tried: bool,
+    retry_at: Instant,
+    busy: bool,
+    streaming: bool,
 }
 
 struct Adjustment {
-    target: usize,
-    link: Link,
-    baseline: Vec<Stats>,
-    verified: bool,
+    step: Step,
+    timing: Timing,
 }
 
 struct Adapter {
     pads: Vec<Pad>,
     started: Instant,
-    adjustment: Option<Adjustment>,
+    changes: Vec<Adjustment>,
+    review_at: Instant,
+    probe: Option<Step>,
 }
 
 impl Adapter {
@@ -36,48 +40,55 @@ impl Adapter {
         Self {
             pads: Vec::new(),
             started: Instant::now(),
-            adjustment: None,
+            changes: Vec::new(),
+            review_at: Instant::now(),
+            probe: None,
         }
     }
 
-    fn reset(&mut self, reason: &str) {
-        if let Some(a) = self.adjustment.take() {
-            eprintln!(
-                "{}: restoring default timing ({reason})",
-                self.pads[a.target].device.name
-            );
+    fn revert(&mut self, keep: usize, reason: &str) {
+        self.probe = None;
+        for a in self.changes.drain(keep..).rev() {
+            let pad = &mut self.pads[a.step.target];
+            eprintln!("{}: ending adjustment ({reason})", pad.device.name);
+            pad.retry_at = Instant::now() + Duration::from_secs(120);
         }
         self.started = Instant::now();
         for pad in &mut self.pads {
             pad.sample = Sample::default();
             pad.stats = None;
+            pad.busy = false;
         }
     }
 
     fn membership_changed(&mut self) {
-        self.reset("controller set changed");
+        self.revert(0, "controller set changed");
         for pad in &mut self.pads {
-            pad.tried = false;
+            pad.retry_at = Instant::now();
         }
     }
 
     fn tick(&mut self, now: Instant) {
-        if let Some(a) = &mut self.adjustment {
-            let stalled = self.pads.iter().zip(&a.baseline).any(|(p, s)| {
+        if let Some(index) = self.changes.iter().position(|a| a.timing.failed()) {
+            self.revert(index, "timing unavailable or unstable");
+            return;
+        }
+        if let Some(a) = self.changes.last() {
+            let stalled = self.pads.iter().zip(&a.step.baseline).any(|(p, s)| {
                 s.streaming()
                     && now.duration_since(p.sample.last.unwrap_or(self.started))
                         >= Duration::from_millis(500)
             });
             if stalled {
-                self.reset("report timeout");
-                return;
-            }
-            if !a.link.maintain() {
-                self.reset("timing request rejected or unstable");
+                self.revert(self.changes.len() - 1, "report timeout");
                 return;
             }
         }
         let elapsed = now.duration_since(self.started);
+        if self.probe.is_some() && elapsed >= Duration::from_secs(1) {
+            self.check_defaults(elapsed);
+            return;
+        }
         if elapsed < WINDOW {
             return;
         }
@@ -87,59 +98,108 @@ impl Adapter {
             .iter_mut()
             .map(|p| {
                 let stats = p.sample.finish(elapsed);
+                p.streaming |= stats.streaming();
                 p.stats = Some(stats);
                 stats
             })
             .collect();
 
-        if let Some(a) = &mut self.adjustment {
-            if !policy::improved(&a.baseline, &stats, a.target) {
-                self.reset("no sustained improvement");
-            } else if !a.verified {
-                a.verified = true;
-                eprintln!(
-                    "{}: keeping 12.5 ms timing; P95 gaps (ms) {:?} -> {:?}",
-                    self.pads[a.target].device.name,
-                    a.baseline.iter().map(|s| s.p95).collect::<Vec<_>>(),
-                    stats.iter().map(|s| s.p95).collect::<Vec<_>>()
-                );
+        if let Some(a) = self.changes.last_mut() {
+            if !a.timing.confirmed() {
+                return;
             }
-            return;
+            match a.step.evaluate(&stats) {
+                Decision::Revert => {
+                    self.revert(self.changes.len() - 1, "no sustained improvement");
+                    return;
+                }
+                Decision::Keep => {
+                    eprintln!(
+                        "{}: verified 12.5 ms timing; P95 gaps (ms) {:?} -> {:?}",
+                        self.pads[a.step.target].device.name,
+                        a.step.baseline.iter().map(|s| s.p95).collect::<Vec<_>>(),
+                        stats.iter().map(|s| s.p95).collect::<Vec<_>>()
+                    );
+                    self.review_at = now + Duration::from_secs(600);
+                    return;
+                }
+                Decision::Observe => return,
+                Decision::Explore => (),
+            }
+            // Only release the most recent change. A short probe avoids
+            // spending two full baseline windows with a known bad schedule.
+            if now >= self.review_at {
+                let adjustment = self.changes.pop().unwrap();
+                self.probe = Some(adjustment.step);
+                drop(adjustment.timing);
+                self.started = Instant::now();
+                for pad in &mut self.pads {
+                    pad.sample = Sample::default();
+                }
+                return;
+            }
         }
+        self.try_next(stats, now);
+    }
 
-        // One change at a time, and at most one trial per sender until the
-        // set of controllers on this adapter changes.
-        for i in policy::candidates(&stats) {
-            let pad = &mut self.pads[i];
-            if pad.tried {
-                continue;
-            }
-            pad.tried = true;
-            if let Some(link) = Link::start(&pad.device) {
-                eprintln!(
-                    "{}: testing 12.5 ms timing at {} Hz",
-                    pad.device.name, stats[i].hz
-                );
-                self.adjustment = Some(Adjustment {
-                    target: i,
-                    link,
-                    baseline: stats,
-                    verified: false,
-                });
-                break;
-            }
+    fn check_defaults(&mut self, elapsed: Duration) {
+        let step = self.probe.take().unwrap();
+        let needed = self
+            .pads
+            .iter_mut()
+            .zip(&step.baseline)
+            .any(|(pad, baseline)| {
+                let current = pad.sample.finish(elapsed);
+                baseline.degraded() && (!current.streaming() || current.degraded())
+            });
+        if needed {
+            self.start_trial(step);
+        } else {
+            eprintln!("Default timing passed the recheck; leaving link active");
+        }
+        self.started = Instant::now();
+        self.review_at = self.started + Duration::from_secs(600);
+        for p in &mut self.pads {
+            p.sample = Sample::default();
+            p.busy = false;
+        }
+    }
+
+    fn start_trial(&mut self, step: Step) {
+        let device = &self.pads[step.target].device;
+        let timing = Timing::start(device.classic.clone().unwrap(), device.name.clone());
+        self.changes.push(Adjustment { timing, step });
+    }
+
+    fn try_next(&mut self, stats: Vec<Stats>, now: Instant) {
+        let targets = policy::candidates(&stats);
+        let candidate = targets.iter().copied().find(|&i| {
+            let pad = &self.pads[i];
+            pad.busy
+                && pad.retry_at <= now
+                && pad.device.classic.is_some()
+                && !self.changes.iter().any(|a| a.step.target == i)
+        });
+        for (i, pad) in self.pads.iter_mut().enumerate() {
+            pad.busy = candidate.is_none() && targets.contains(&i);
+        }
+        if let Some(i) = candidate {
+            let device = &self.pads[i].device;
             eprintln!(
-                "{}: Classic timing unavailable; monitoring only",
-                pad.device.name
+                "{}: testing 12.5 ms timing at {} Hz",
+                device.name, stats[i].hz
             );
+            self.start_trial(Step::new(i, stats));
         }
     }
 
     fn status(&self, output: &mut String, number: usize) {
-        let scheduling = match &self.adjustment {
-            Some(a) if a.verified => "Balanced",
-            Some(_) => "Testing",
+        let scheduling = match self.changes.last() {
+            _ if self.probe.is_some() => "Checking defaults",
             None => "Default",
+            Some(_) if self.changes.iter().any(|a| !a.timing.confirmed()) => "Pending",
+            Some(a) if !a.step.verified => "Testing",
+            Some(_) => "Adjusted",
         };
         writeln!(
             output,
@@ -159,13 +219,21 @@ impl Adapter {
                 writeln!(output, "{name:30}   Sampling...").unwrap();
                 continue;
             };
-            let adjustment = self.adjustment.as_ref().filter(|a| a.target == i);
-            let state = if !s.streaming() {
+            let adjustment = self.changes.iter().find(|a| a.step.target == i);
+            let state = if !s.streaming() && pad.streaming {
+                "Idle or stalled"
+            } else if !s.streaming() {
                 "Sparse"
+            } else if adjustment.is_some_and(|a| !a.timing.confirmed()) {
+                "Pending"
             } else if s.degraded() {
                 "Degraded"
             } else if let Some(a) = adjustment {
-                if a.verified { "Adjusted" } else { "Testing" }
+                if a.step.verified {
+                    "Adjusted"
+                } else {
+                    "Testing"
+                }
             } else {
                 "Normal"
             };
@@ -182,6 +250,13 @@ impl Adapter {
 type Adapters = BTreeMap<String, Adapter>;
 
 fn discover(adapters: &mut Adapters) {
+    for a in adapters.values_mut() {
+        if a.pads.iter().any(|p| !p.device.path.exists()) {
+            a.membership_changed();
+            a.pads.retain(|p| p.device.path.exists());
+        }
+    }
+    adapters.retain(|_, a| !a.pads.is_empty());
     for path in linux::devices() {
         if adapters
             .values()
@@ -199,7 +274,9 @@ fn discover(adapters: &mut Adapters) {
                 device,
                 sample: Sample::default(),
                 stats: None,
-                tried: false,
+                retry_at: Instant::now(),
+                busy: false,
+                streaming: false,
             });
         }
     }
@@ -238,8 +315,8 @@ fn daemon(dir: &Path) -> io::Result<()> {
             let mut gone = Vec::new();
             for (i, pad) in a.pads.iter_mut().enumerate() {
                 match events.next().unwrap() {
-                    Ok(true) => pad.sample.report(now),
-                    Ok(false) => (),
+                    Ok(Some(timestamp)) => pad.sample.report(timestamp, now),
+                    Ok(None) => (),
                     Err(_) => gone.push(i),
                 }
             }

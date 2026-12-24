@@ -1,17 +1,23 @@
 use std::time::{Duration, Instant};
 
 pub const WINDOW: Duration = Duration::from_secs(10);
+const P95_LIMIT: u64 = 90;
+const P99_LIMIT: u64 = 150;
 
 #[derive(Default)]
 pub struct Sample {
     pub last: Option<Instant>,
+    timestamp: Option<Duration>,
     gaps: Vec<Duration>,
 }
 
 impl Sample {
-    pub fn report(&mut self, now: Instant) {
-        if let Some(last) = self.last.replace(now) {
-            self.gaps.push(now - last);
+    pub fn report(&mut self, timestamp: Duration, now: Instant) {
+        self.last = Some(now);
+        if let Some(previous) = self.timestamp.replace(timestamp)
+            && let Some(gap) = timestamp.checked_sub(previous)
+        {
+            self.gaps.push(gap);
         }
     }
 
@@ -47,22 +53,22 @@ pub struct Stats {
 impl Stats {
     // Event-driven controllers can go silent between button presses.
     pub fn streaming(self) -> bool {
-        self.hz >= 8 && self.p50 <= 80
+        self.hz >= 8 || (self.hz >= 3 && self.p50 <= 80)
     }
 
     pub fn degraded(self) -> bool {
-        self.streaming() && (self.p95 >= 90 || self.p99 >= 150)
+        self.streaming() && (self.p95 >= P95_LIMIT || self.p99 >= P99_LIMIT)
     }
 }
 
 pub fn candidates(stats: &[Stats]) -> Vec<usize> {
     let mut targets: Vec<_> = (0..stats.len())
         .filter(|&i| {
-            stats[i].hz >= 100
+            (stats[i].hz > 80 || (stats[i].hz >= 50 && stats[i].degraded()))
                 && stats
                     .iter()
                     .enumerate()
-                    .any(|(j, s)| j != i && s.degraded() && stats[i].hz >= 2 * s.hz)
+                    .any(|(j, s)| j != i && s.degraded())
         })
         .collect();
     targets.sort_by_key(|&i| std::cmp::Reverse(stats[i].hz));
@@ -88,13 +94,58 @@ pub fn improved(before: &[Stats], after: &[Stats], target: usize) -> bool {
         if i != target
             && old.degraded()
             && new.hz >= old.hz
-            && ((old.p95 >= 90 && new.p95 * 4 <= old.p95 * 3)
-                || (old.p99 >= 150 && new.p99 * 4 <= old.p99 * 3))
+            && ((old.p95 >= P95_LIMIT && new.p95 * 4 <= old.p95 * 3)
+                || (old.p99 >= P99_LIMIT && new.p99 * 4 <= old.p99 * 3))
         {
             helped = true;
         }
     }
     helped
+}
+
+// Each trial changes one sender relative to the last accepted configuration.
+// Removing the newest step returns to that configuration, not to all defaults.
+pub struct Step {
+    pub target: usize,
+    pub baseline: Vec<Stats>,
+    pub verified: bool,
+    misses: u8,
+}
+
+impl Step {
+    pub fn new(target: usize, baseline: Vec<Stats>) -> Self {
+        Self {
+            target,
+            baseline,
+            verified: false,
+            misses: 0,
+        }
+    }
+
+    pub fn evaluate(&mut self, sample: &[Stats]) -> Decision {
+        if improved(&self.baseline, sample, self.target) {
+            self.misses = 0;
+            if !self.verified {
+                self.verified = true;
+                return Decision::Keep;
+            }
+            return Decision::Explore;
+        }
+        self.misses += 1;
+        if !self.verified || self.misses >= 2 {
+            Decision::Revert
+        } else {
+            Decision::Observe
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Decision {
+    Keep,
+    Explore,
+    Observe,
+    Revert,
 }
 
 #[cfg(test)]
@@ -125,11 +176,11 @@ mod tests {
         let mut sample = Sample::default();
         let start = Instant::now();
         for i in 0..=100 {
-            sample.report(start + Duration::from_millis(i * 10));
+            sample.report(Duration::from_millis(i * 10), start);
         }
         let first = sample.finish(Duration::from_secs(1));
         assert_eq!((first.hz, first.p95), (100, 10));
-        sample.report(start + Duration::from_millis(1250));
+        sample.report(Duration::from_millis(1250), start);
         assert_eq!(sample.finish(WINDOW).p99, 250);
         assert!(!sample.finish(WINDOW).streaming());
     }
@@ -137,6 +188,8 @@ mod tests {
     #[test]
     fn needs_both_contention_and_a_busy_sender() {
         assert_eq!(candidates(&[FAST, SLOW, OK, FAST]), [0, 3]);
+        assert_eq!(candidates(&[Stats { hz: 60, ..SLOW }; 4]), [0, 1, 2, 3]);
+        assert_eq!(candidates(&[FAST, Stats { hz: 4, ..SLOW }]), [0]);
         assert!(candidates(&[FAST, OK, Stats::default()]).is_empty());
         assert!(candidates(&[FAST, Stats { hz: 2, ..SLOW }]).is_empty());
         assert!(candidates(&[SLOW]).is_empty());
@@ -150,5 +203,31 @@ mod tests {
         assert!(!improved(&baseline, &[OK, OK, SLOW], 0));
         assert!(!improved(&baseline, &[Stats::default(), OK, OK], 0));
         assert!(!improved(&[FAST, SLOW, FAST], &[OK, OK, OK], 0));
+    }
+
+    #[test]
+    fn four_players_can_keep_the_first_improvement_when_the_second_fails() {
+        let mut first = Step::new(0, vec![FAST, SLOW, FAST, SLOW]);
+        let better = [OK, OK, FAST, SLOW];
+        assert_eq!(first.evaluate(&better), Decision::Keep);
+        assert_eq!(first.evaluate(&better), Decision::Explore);
+        assert_eq!(candidates(&better), [2]);
+        let mut second = Step::new(2, better.to_vec());
+        assert_eq!(second.evaluate(&[OK, SLOW, OK, OK]), Decision::Revert);
+        assert_eq!(first.evaluate(&better), Decision::Explore);
+        assert_eq!(
+            Step::new(2, better.to_vec()).evaluate(&[OK; 4]),
+            Decision::Keep
+        );
+    }
+
+    #[test]
+    fn one_noisy_window_does_not_discard_a_verified_schedule() {
+        let mut step = Step::new(0, vec![FAST, SLOW]);
+        assert_eq!(step.evaluate(&[OK, OK]), Decision::Keep);
+        assert_eq!(step.evaluate(&[FAST, SLOW]), Decision::Observe);
+        assert_eq!(step.evaluate(&[OK, OK]), Decision::Explore);
+        assert_eq!(step.evaluate(&[FAST, SLOW]), Decision::Observe);
+        assert_eq!(step.evaluate(&[FAST, SLOW]), Decision::Revert);
     }
 }

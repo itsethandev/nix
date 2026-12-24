@@ -19,6 +19,8 @@
       '';
       doCheck = true;
       checkPhase = ''
+        $CC -Wall -Wextra -UNDEBUG check.c -lbluetooth -lsystemd -o check
+        ./check
         compile --test -o tests
         ./tests
       '';

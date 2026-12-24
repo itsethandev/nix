@@ -12,9 +12,9 @@ This module prioritizes consistent responsiveness across all players, balancing 
 
 Pair controllers through your usual Bluetooth settings. The service runs automatically without additional configuration.
 
-It monitors input delivery, detects contention, and tests supported connection timing adjustments. It retains beneficial adjustments, reverts harmful ones, and reassesses performance as controllers connect and disconnect.
+When report gaps persist for two 10-second samples, the service can test a 12.5 ms interval on a busy Bluetooth Classic link. It changes one link at a time and checks the effect on every active player before keeping an adjustment or trying another.
 
-Faster controllers may operate at reduced report rates to improve overall responsiveness.
+Faster controllers may report less often. A brief recheck of default timing after 10 minutes can cause a momentary stutter. A change in the set of controllers starts a fresh assessment.
 
 ## Diagnostics
 
@@ -25,7 +25,7 @@ gamepadctl status
 Example output:
 
 ```text
-Adapter 1   Controllers: 4   Scheduling: Balanced
+Adapter 1   Controllers: 4   Scheduling: Adjusted
 Controller                        Rate      P50      P95      P99   Status
 DualSense                        80 Hz    12 ms    21 ms    35 ms   Adjusted
 Switch Pro                       66 Hz    15 ms    24 ms    39 ms   Normal
@@ -35,7 +35,7 @@ Xbox Wireless                    63 Hz    16 ms    22 ms    31 ms   Normal
 
 - **Rate:** Average input reports received per second over a 10-second sample.
 - **P50/P95/P99:** Percentiles of time between reports. Higher percentiles reveal intermittent stuttering.
-- **Status:** Current monitoring, adjustment, or performance state. Sparse reports can indicate an idle controller.
+- **Status:** `Pending` awaits Bluetooth confirmation. `Testing` measures the change. `Adjusted` indicates a verified improvement. `Degraded` flags long gaps. Sparse or missing reports alone cannot distinguish inactivity from a stall.
 
 These metrics measure input delivery to the computer. Button-to-screen latency also depends on the game, rendering pipeline, and display.
 
@@ -47,14 +47,14 @@ journalctl -fu bluetooth-gamepads
 
 ## Compatibility and safeguards
 
-- Monitors Bluetooth Classic and Low Energy gamepads that Linux exposes through `hidraw` and identifies as joysticks.
-- Tests a 12.5 ms interval on one busy Bluetooth Classic link per adapter at a time. Low Energy and unsupported links remain under observation.
+- Uses kernel timestamps for Bluetooth Classic input packets. Low Energy and unsupported links use `hidraw` for monitoring only.
+- Requires Linux to identify the Bluetooth HID device as a joystick. Pairing and adapter-wide settings stay under BlueZ control.
 - Preserves Bluetooth authentication and leaves non-gamepad devices unchanged.
-- Restores default timing when the adjustment stops helping, a controller disconnects, or the service stops.
+- Requests a return to Active mode on stalls, unsuccessful trials, controller changes, or service shutdown. The service checks for confirmation, retries once, and logs unconfirmed recovery.
 - Collects timing statistics without recording button presses or stick positions.
 
 ## Limitations
 
 Adapter firmware, controller capabilities, kernel support, interference, and signal quality constrain performance. The service cannot guarantee a specific latency, report rate, or controller count.
 
-When an adjustment fails, the service reports degraded performance and leaves that controller at its default timing until the set of connected controllers changes.
+The service can retry a failed trial after a two-minute cooldown. If the adapter stops responding, reconnect the affected controller to clear its link settings.
