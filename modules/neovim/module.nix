@@ -76,6 +76,7 @@
           "@markup.link.label.tsx".link = "Normal";
         };
         plugins = {
+          mini-ai.enable = true;
           mini-icons.enable = true;
           mini-pairs.enable = true;
           mini-indentscope = {

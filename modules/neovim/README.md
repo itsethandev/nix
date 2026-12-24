@@ -8,6 +8,8 @@ Insert-mode suggestions appear after two characters and a 250 ms pause. `Ctrl-Sp
 
 Insert mode automatically pairs parentheses, square brackets, braces, single and double quotes, and backticks. In HTML, JSX, and TSX, typing `>` completes an opening tag and inserts its closing tag.
 
+`mini.ai` adds text objects for quotes (`q`), brackets (`b`), arguments (`a`), function calls (`f`), and tags (`t`). For example, `diq` deletes the text inside quotes and `daq` also removes the quotes.
+
 In JSX and TSX, link destinations are underlined and anchor labels use normal text.
 
 Blood files (`.blood`) use Tree-sitter highlighting and indentation, with `gc` for line comments. On `x86_64-linux`, `blood lsp` provides hover information, go-to-definition, and symbol search.
