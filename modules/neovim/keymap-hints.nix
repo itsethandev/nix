@@ -18,7 +18,7 @@
       triggers = map (key: {
         __unkeyed-1 = key;
         mode = "n";
-      }) ["<leader>b" "<leader>c" "<leader>f" "<leader>g" "<leader>u" "g" "[" "]" "z"];
+      }) ["<leader>b" "<leader>c" "<leader>f" "<leader>g" "<leader>u" "g" "s" "[" "]" "z"];
 
       plugins = {
         marks = false;
@@ -43,6 +43,7 @@
         ++ icons "󰌵" "yellow" ["inlay hints"]
         ++ icons "󰖶" "cyan" ["visual wrap"]
         ++ icons "" "purple" ["fold" "reveal cursor line"]
+        ++ icons "󰅪" "cyan" ["surrounding"]
         ++ icons "" "green" ["^find" "^grep"]
         ++ icons "" "orange" ["^code" "^go to" "^lsp" "^rename" "^signature"]
         ++ icons "" "yellow" ["^toggle$"];
@@ -93,6 +94,7 @@
             toggle, toggle .. "d", toggle .. "f", toggle .. "h", toggle .. "l", toggle .. "w",
             toggle .. "D", toggle .. "F", toggle .. "H", toggle .. "L", toggle .. "W",
             "gd", "gD", "gy", "gI", "gr", "gK",
+            "sa", "sd", "sr", "sf", "sF", "sh",
             "[d", "]d", "[w", "]w", "[e", "]e", "[h", "]h", "[f", "]f",
             "zK", "zR", "zM",
             ${builtins.concatStringsSep ", " (map builtins.toJSON (builtins.attrNames builtinHints))},
