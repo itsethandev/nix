@@ -188,15 +188,10 @@
           for _, group in ipairs({ "DiagnosticWarn", "DiagnosticFloatingWarn" }) do
             update_highlight(group, { fg = yellow, ctermfg = 11 })
           end
-          update_highlight("DiagnosticUnderlineWarn", { sp = yellow })
-
-          for _, severity in ipairs({ "Error", "Warn", "Info", "Hint", "Ok" }) do
-            local changes = { bg = "NONE", ctermbg = "NONE" }
-            if severity == "Warn" then
-              changes.fg = yellow
-              changes.ctermfg = 11
-            end
-            update_highlight("DiagnosticSign" .. severity, changes)
+          for _, severity in ipairs({ "Error", "Warn", "Info", "Hint" }) do
+            local color = vim.api.nvim_get_hl(0, { name = "Diagnostic" .. severity, link = false })
+            vim.api.nvim_set_hl(0, "DiagnosticSign" .. severity, { fg = color.fg, ctermfg = color.ctermfg })
+            vim.api.nvim_set_hl(0, "DiagnosticUnderline" .. severity, { undercurl = true, sp = color.fg })
           end
 
           for _, stage in ipairs({ "", "Staged" }) do

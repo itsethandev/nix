@@ -22,6 +22,8 @@ Blood files (`.blood`) use Tree-sitter highlighting and indentation, with `gc` f
 
 In normal mode, moving onto a symbol immediately requests its references from the language server. Matches in the current buffer get a muted underline. `Space ur` toggles highlighting for the buffer. `Space uR` toggles it globally and resets buffer overrides.
 
+Diagnostics use colored gutter icons and undercurls. `Space cd` shows the current line's diagnostics in severity order, with the source and code when available.
+
 When the language server supports renaming, press `Space cr` on a symbol and type a new name to preview the changes. Press `Enter` to apply or `Esc` to cancel.
 
 When you move or rename files in Oil, an active language server with file rename support can update imports. Oil saves those updates automatically in files that had no unsaved edits. Save already modified buffers yourself.

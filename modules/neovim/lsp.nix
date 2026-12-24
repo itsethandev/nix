@@ -2,6 +2,27 @@
   flake.modules.homeManager.neovim.programs.nixvim = {
     plugins.lspconfig.enable = true;
     plugins.inc-rename.enable = true;
+    diagnostic.settings = {
+      severity_sort = true;
+      virtual_text = false;
+      virtual_lines = false;
+      signs.text = ["" "" "" "󰌵"];
+      float = {
+        border = "rounded";
+        title = " Diagnostics ";
+        header = false;
+        prefix = "";
+        suffix = "";
+        format.__raw = ''
+          function(d)
+            local labels = { "Error", "Warning", "Info", "Hint" }
+            local source = d.source and " · " .. d.source or ""
+            local code = d.code and " (" .. d.code .. ")" or ""
+            return labels[d.severity] .. source .. code .. "\n" .. d.message
+          end
+        '';
+      };
+    };
     lsp.servers = {
       cssls.enable = true;
       html.enable = true;
