@@ -12,6 +12,8 @@ Insert mode automatically pairs parentheses, square brackets, braces, single and
 
 `mini.surround` uses `s` as a prefix. Use `saiw"` to quote a word, `sdq` to remove the quotes, and `srq'` to replace them with single quotes. `sfq` and `sFq` jump to the right and left quotes, and `shq` highlights the pair. Use `cl` for the original substitute command.
 
+`Alt-j` and `Alt-k` move the current line or selection down and up. `Alt-h` and `Alt-l` shift indentation left and right, or move a character or block selection horizontally.
+
 In JSX and TSX, link destinations are underlined and anchor labels use normal text.
 
 Blood files (`.blood`) use Tree-sitter highlighting and indentation, with `gc` for line comments. On `x86_64-linux`, `blood lsp` provides hover information, go-to-definition, and symbol search.

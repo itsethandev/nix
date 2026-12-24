@@ -78,6 +78,7 @@
         plugins = {
           mini-ai.enable = true;
           mini-icons.enable = true;
+          mini-move.enable = true;
           mini-pairs.enable = true;
           mini-surround.enable = true;
           mini-indentscope = {
