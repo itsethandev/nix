@@ -19,7 +19,7 @@ pub trait Radio {
 // Waiting for the adapter must not delay measuring any player's input.
 pub struct Timing {
     stop: mpsc::Sender<()>,
-    worker: Option<JoinHandle<()>>,
+    worker: Option<JoinHandle<bool>>,
     confirmed: Arc<AtomicBool>,
 }
 
@@ -30,9 +30,10 @@ impl Timing {
         let state = confirmed.clone();
         let worker = thread::spawn(move || {
             if let Some(link) = peer.connect() {
-                supervise(&link, &name, &rx, &state);
+                supervise(&link, &name, &rx, &state)
             } else {
                 eprintln!("{name}: Classic timing unavailable");
+                true
             }
         });
         Self {
@@ -49,13 +50,23 @@ impl Timing {
     pub fn confirmed(&self) -> bool {
         self.confirmed.load(Ordering::Relaxed)
     }
+    // False means another trial could compound an unconfirmed change.
+    pub fn finish(&mut self) -> bool {
+        let _ = self.stop.send(());
+        match self.worker.take().unwrap().join() {
+            Ok(clean) => clean,
+            Err(_) => {
+                eprintln!("Timing worker failed; restoration unverified");
+                false
+            }
+        }
+    }
 }
 
 impl Drop for Timing {
     fn drop(&mut self) {
-        let _ = self.stop.send(());
-        if self.worker.take().unwrap().join().is_err() {
-            eprintln!("Timing worker failed; restoration unverified");
+        if self.worker.is_some() {
+            self.finish();
         }
     }
 }
@@ -70,20 +81,26 @@ fn wait_for_mode(link: &impl Radio) -> io::Result<Option<u16>> {
     Ok(None)
 }
 
-fn restore(link: &impl Radio, name: &str) {
+fn restore(link: &impl Radio, name: &str) -> bool {
     for _ in 0..2 {
         if !link.request(ACTIVE) {
             break;
         }
         if matches!(wait_for_mode(link), Ok(Some(ACTIVE))) {
             eprintln!("{name}: confirmed return to Active mode");
-            return;
+            return true;
         }
     }
     eprintln!("{name}: could not confirm restoration; link may have disconnected");
+    false
 }
 
-fn supervise(link: &impl Radio, name: &str, stop: &mpsc::Receiver<()>, confirmed: &AtomicBool) {
+fn supervise(
+    link: &impl Radio,
+    name: &str,
+    stop: &mpsc::Receiver<()>,
+    confirmed: &AtomicBool,
+) -> bool {
     let mut since = Instant::now();
     let mut requests = 0;
     loop {
@@ -92,36 +109,29 @@ fn supervise(link: &impl Radio, name: &str, stop: &mpsc::Receiver<()>, confirmed
             requests = 0;
         }
         if requests >= 20 || !link.request(INTERVAL) {
-            return;
+            return true;
         }
         requests += 1;
         // Even if shutdown arrives while entry is pending, resolve it first.
         // Never exit a pre-existing mode on an unacknowledged request.
         match wait_for_mode(link) {
             Ok(Some(INTERVAL)) => confirmed.store(true, Ordering::Relaxed),
-            Ok(Some(ACTIVE)) => return,
-            Ok(Some(_)) => {
-                restore(link, name);
-                return;
-            }
+            Ok(Some(ACTIVE)) => return true,
+            Ok(Some(_)) => return restore(link, name),
             result => {
                 eprintln!("{name}: no confirmed timing change ({result:?})");
-                return;
+                return false;
             }
         }
         loop {
             if !matches!(stop.try_recv(), Err(mpsc::TryRecvError::Empty)) {
-                restore(link, name);
-                return;
+                return restore(link, name);
             }
             match link.event(Duration::from_millis(100)) {
                 Ok(None | Some(INTERVAL)) => continue,
                 Ok(Some(ACTIVE)) => break,
-                Ok(Some(_)) => return, // Another owner changed the schedule.
-                Err(_) => {
-                    restore(link, name);
-                    return;
-                }
+                Ok(Some(_)) => return false, // Another owner changed the schedule.
+                Err(_) => return restore(link, name),
             }
         }
         confirmed.store(false, Ordering::Relaxed);
@@ -130,7 +140,7 @@ fn supervise(link: &impl Radio, name: &str, stop: &mpsc::Receiver<()>, confirmed
             stop.recv_timeout(Duration::from_millis(120)),
             Err(mpsc::RecvTimeoutError::Timeout)
         ) {
-            return;
+            return true;
         }
     }
 }
@@ -169,7 +179,7 @@ mod tests {
             .extend([INTERVAL, INTERVAL, ACTIVE]);
         let (tx, rx) = mpsc::channel();
         tx.send(()).unwrap();
-        supervise(&link, "fake", &rx, &AtomicBool::new(false));
+        assert!(supervise(&link, "fake", &rx, &AtomicBool::new(false)));
         assert_eq!(*link.sent.borrow(), [INTERVAL, ACTIVE, ACTIVE]);
         assert!(link.events.borrow().is_empty());
     }
@@ -179,7 +189,7 @@ mod tests {
         let link = Fake::default();
         link.events.borrow_mut().push_back(INTERVAL);
         let (_tx, rx) = mpsc::channel();
-        supervise(&link, "fake", &rx, &AtomicBool::new(false));
+        assert!(!supervise(&link, "fake", &rx, &AtomicBool::new(false)));
         assert_eq!(*link.sent.borrow(), [INTERVAL, ACTIVE, ACTIVE]);
     }
 }

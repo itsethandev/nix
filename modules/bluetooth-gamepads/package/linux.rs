@@ -1,14 +1,16 @@
 use crate::timing::Radio;
 use std::ffi::{CString, c_char, c_int};
-use std::fs::{self, File};
-use std::io::{self, Read};
+use std::fs;
+use std::io;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 unsafe extern "C" {
     fn handle_signals();
     fn running() -> c_int;
+    fn watch_devices() -> c_int;
+    fn drain_devices();
     fn is_joystick(path: *const c_char) -> c_int;
     fn open_reports(adapter: *const c_char, address: *const c_char) -> c_int;
     fn report_time(fd: c_int) -> i64;
@@ -69,8 +71,8 @@ pub struct Device {
     pub path: PathBuf,
     pub name: String,
     pub adapter: String,
-    pub classic: Option<Classic>,
-    reports: File,
+    pub peer: Classic,
+    reports: Option<OwnedFd>,
 }
 
 impl Device {
@@ -97,36 +99,29 @@ impl Device {
             adapter: CString::new(adapter.as_str()).ok()?,
             address: CString::new(field("HID_UNIQ=")).ok()?,
         };
-        let fd = unsafe { open_reports(peer.adapter.as_ptr(), peer.address.as_ptr()) };
-        let (reports, classic) = if fd >= 0 {
-            (unsafe { File::from_raw_fd(fd) }, Some(peer))
-        } else {
-            // BLE and unsupported transports remain observable through HID.
-            let raw = children(&path.join("hidraw")).next()?;
-            (
-                File::open(Path::new("/dev").join(raw.file_name()?)).ok()?,
-                None,
-            )
-        };
         Some(Self {
             path,
             name,
             adapter,
-            classic,
-            reports,
+            peer,
+            reports: None,
         })
     }
 
-    fn timestamp(&self) -> io::Result<Option<Duration>> {
-        if self.classic.is_some() {
-            return match unsafe { report_time(self.reports.as_raw_fd()) } {
-                -1 => Err(io::Error::last_os_error()),
-                0 => Ok(None),
-                us => Ok(Some(Duration::from_micros(us as u64))),
-            };
+    pub fn monitor(&mut self, shared: bool) {
+        if !shared {
+            self.reports = None;
+        } else if self.reports.is_none() {
+            let fd =
+                unsafe { open_reports(self.peer.adapter.as_ptr(), self.peer.address.as_ptr()) };
+            if fd >= 0 {
+                self.reports = Some(unsafe { OwnedFd::from_raw_fd(fd) });
+            }
         }
-        (&self.reports).read_exact(&mut [0])?;
-        Ok(SystemTime::now().duration_since(UNIX_EPOCH).ok())
+    }
+
+    pub fn monitored(&self) -> bool {
+        self.reports.is_some()
     }
 }
 
@@ -137,28 +132,61 @@ struct PollFd {
     revents: i16,
 }
 
-pub fn reports(devices: &[&Device]) -> io::Result<Vec<io::Result<Option<Duration>>>> {
+pub fn watch() -> io::Result<c_int> {
+    let fd = unsafe { watch_devices() };
+    if fd < 0 {
+        Err(io::Error::from_raw_os_error(-fd))
+    } else {
+        Ok(fd)
+    }
+}
+
+pub fn reports(
+    devices: &[&Device],
+    watch: c_int,
+    rescan: &mut bool,
+) -> io::Result<Vec<io::Result<Option<Duration>>>> {
     let mut fds: Vec<_> = devices
         .iter()
         .map(|d| PollFd {
-            fd: d.reports.as_raw_fd(),
+            fd: d.reports.as_ref().map_or(-1, AsRawFd::as_raw_fd),
             events: 1,
             revents: 0,
         })
         .collect();
-    let timeout = if fds.is_empty() { 1000 } else { 100 };
+    let timeout = if fds.iter().any(|f| f.fd >= 0) {
+        100
+    } else {
+        5000
+    };
+    fds.push(PollFd {
+        fd: watch,
+        events: 1,
+        revents: 0,
+    });
     if unsafe { poll(fds.as_mut_ptr(), fds.len(), timeout) } < 0 {
         let err = io::Error::last_os_error();
         if err.kind() != io::ErrorKind::Interrupted {
             return Err(err);
         }
     }
-    Ok(devices
-        .iter()
-        .zip(fds)
-        .map(|(d, fd)| match fd.revents {
+    match fds.pop().unwrap().revents {
+        0 => (),
+        1 => {
+            unsafe { drain_devices() };
+            *rescan = true;
+        }
+        _ => return Err(io::Error::other("Device monitor unavailable")),
+    }
+    Ok(fds
+        .into_iter()
+        .map(|fd| match fd.revents {
             0 => Ok(None),
-            1 => d.timestamp(),
+            1 => match unsafe { report_time(fd.fd) } {
+                -1 => Err(io::Error::last_os_error()),
+                0 => Ok(None),
+                us => Ok(Some(Duration::from_micros(us as u64))),
+            },
             _ => Err(io::ErrorKind::NotConnected.into()),
         })
         .collect())

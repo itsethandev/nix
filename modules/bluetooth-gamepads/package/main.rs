@@ -18,7 +18,7 @@ struct Pad {
     sample: Sample,
     stats: Option<Stats>,
     retry_at: Instant,
-    busy: bool,
+    uncertain: bool,
     streaming: bool,
 }
 
@@ -31,8 +31,6 @@ struct Adapter {
     pads: Vec<Pad>,
     started: Instant,
     changes: Vec<Adjustment>,
-    review_at: Instant,
-    probe: Option<Step>,
 }
 
 impl Adapter {
@@ -41,23 +39,28 @@ impl Adapter {
             pads: Vec::new(),
             started: Instant::now(),
             changes: Vec::new(),
-            review_at: Instant::now(),
-            probe: None,
         }
     }
 
     fn revert(&mut self, keep: usize, reason: &str) {
-        self.probe = None;
-        for a in self.changes.drain(keep..).rev() {
+        while self.changes.len() > keep
+            || (!self.changes.is_empty() && self.pads.iter().any(|p| p.uncertain))
+        {
+            let mut a = self.changes.pop().unwrap();
             let pad = &mut self.pads[a.step.target];
-            eprintln!("{}: ending adjustment ({reason})", pad.device.name);
             pad.retry_at = Instant::now() + Duration::from_secs(120);
+            pad.uncertain = !a.timing.finish();
+            let outcome = if pad.uncertain {
+                "trials suspended until disconnect"
+            } else {
+                "adjustment ended"
+            };
+            eprintln!("{}: {outcome} ({reason})", pad.device.name);
         }
         self.started = Instant::now();
         for pad in &mut self.pads {
             pad.sample = Sample::default();
             pad.stats = None;
-            pad.busy = false;
         }
     }
 
@@ -85,14 +88,15 @@ impl Adapter {
             }
         }
         let elapsed = now.duration_since(self.started);
-        if self.probe.is_some() && elapsed >= Duration::from_secs(1) {
-            self.check_defaults(elapsed);
-            return;
-        }
         if elapsed < WINDOW {
             return;
         }
         self.started = now;
+        let previous: Vec<_> = self
+            .pads
+            .iter()
+            .map(|p| p.stats.unwrap_or_default())
+            .collect();
         let stats: Vec<_> = self
             .pads
             .iter_mut()
@@ -104,10 +108,12 @@ impl Adapter {
             })
             .collect();
 
+        if self.changes.iter().any(|a| !a.timing.confirmed())
+            || self.pads.iter().any(|p| p.uncertain)
+        {
+            return;
+        }
         if let Some(a) = self.changes.last_mut() {
-            if !a.timing.confirmed() {
-                return;
-            }
             match a.step.evaluate(&stats) {
                 Decision::Revert => {
                     self.revert(self.changes.len() - 1, "no sustained improvement");
@@ -120,82 +126,36 @@ impl Adapter {
                         a.step.baseline.iter().map(|s| s.p95).collect::<Vec<_>>(),
                         stats.iter().map(|s| s.p95).collect::<Vec<_>>()
                     );
-                    self.review_at = now + Duration::from_secs(600);
                     return;
                 }
                 Decision::Observe => return,
                 Decision::Explore => (),
             }
-            // Only release the most recent change. A short probe avoids
-            // spending two full baseline windows with a known bad schedule.
-            if now >= self.review_at {
-                let adjustment = self.changes.pop().unwrap();
-                self.probe = Some(adjustment.step);
-                drop(adjustment.timing);
-                self.started = Instant::now();
-                for pad in &mut self.pads {
-                    pad.sample = Sample::default();
-                }
-                return;
-            }
         }
-        self.try_next(stats, now);
-    }
-
-    fn check_defaults(&mut self, elapsed: Duration) {
-        let step = self.probe.take().unwrap();
-        let needed = self
-            .pads
-            .iter_mut()
-            .zip(&step.baseline)
-            .any(|(pad, baseline)| {
-                let current = pad.sample.finish(elapsed);
-                baseline.degraded() && (!current.streaming() || current.degraded())
+        let candidate = policy::candidates(&previous, &stats)
+            .into_iter()
+            .find(|&i| {
+                let pad = &self.pads[i];
+                pad.retry_at <= now
+                    && pad.device.monitored()
+                    && !self.changes.iter().any(|a| a.step.target == i)
             });
-        if needed {
-            self.start_trial(step);
-        } else {
-            eprintln!("Default timing passed the recheck; leaving link active");
-        }
-        self.started = Instant::now();
-        self.review_at = self.started + Duration::from_secs(600);
-        for p in &mut self.pads {
-            p.sample = Sample::default();
-            p.busy = false;
-        }
-    }
-
-    fn start_trial(&mut self, step: Step) {
-        let device = &self.pads[step.target].device;
-        let timing = Timing::start(device.classic.clone().unwrap(), device.name.clone());
-        self.changes.push(Adjustment { timing, step });
-    }
-
-    fn try_next(&mut self, stats: Vec<Stats>, now: Instant) {
-        let targets = policy::candidates(&stats);
-        let candidate = targets.iter().copied().find(|&i| {
-            let pad = &self.pads[i];
-            pad.busy
-                && pad.retry_at <= now
-                && pad.device.classic.is_some()
-                && !self.changes.iter().any(|a| a.step.target == i)
-        });
-        for (i, pad) in self.pads.iter_mut().enumerate() {
-            pad.busy = candidate.is_none() && targets.contains(&i);
-        }
         if let Some(i) = candidate {
             let device = &self.pads[i].device;
             eprintln!(
                 "{}: testing 12.5 ms timing at {} Hz",
                 device.name, stats[i].hz
             );
-            self.start_trial(Step::new(i, stats));
+            self.changes.push(Adjustment {
+                timing: Timing::start(device.peer.clone(), device.name.clone()),
+                step: Step::new(i, stats),
+            });
         }
     }
 
     fn status(&self, output: &mut String, number: usize) {
         let scheduling = match self.changes.last() {
-            _ if self.probe.is_some() => "Checking defaults",
+            _ if self.pads.iter().any(|p| p.uncertain) => "Recovery unconfirmed",
             None => "Default",
             Some(_) if self.changes.iter().any(|a| !a.timing.confirmed()) => "Pending",
             Some(a) if !a.step.verified => "Testing",
@@ -215,6 +175,10 @@ impl Adapter {
         .unwrap();
         for (i, pad) in self.pads.iter().enumerate() {
             let name = &pad.device.name;
+            if !pad.device.monitored() {
+                writeln!(output, "{name:30}   Unmonitored").unwrap();
+                continue;
+            }
             let Some(s) = pad.stats else {
                 writeln!(output, "{name:30}   Sampling...").unwrap();
                 continue;
@@ -275,9 +239,15 @@ fn discover(adapters: &mut Adapters) {
                 sample: Sample::default(),
                 stats: None,
                 retry_at: Instant::now(),
-                busy: false,
+                uncertain: false,
                 streaming: false,
             });
+        }
+    }
+    for a in adapters.values_mut() {
+        let shared = a.pads.len() > 1;
+        for pad in &mut a.pads {
+            pad.device.monitor(shared);
         }
     }
 }
@@ -297,38 +267,49 @@ fn publish(adapters: &Adapters, dir: &Path) -> io::Result<()> {
 
 fn daemon(dir: &Path) -> io::Result<()> {
     linux::install_shutdown_handler();
+    let watch = linux::watch()?;
     let mut adapters = Adapters::new();
+    let mut rescan = true;
     let mut next_scan = Instant::now();
+    let mut next_status = Instant::now();
     while linux::running_service() {
-        if Instant::now() >= next_scan {
+        rescan |= Instant::now() >= next_scan;
+        if rescan {
             discover(&mut adapters);
-            publish(&adapters, dir)?;
-            next_scan = Instant::now() + Duration::from_secs(2);
+            next_scan = Instant::now() + Duration::from_secs(60);
         }
+        if rescan || (Instant::now() >= next_status && adapters.values().any(|a| a.pads.len() > 1))
+        {
+            publish(&adapters, dir)?;
+            next_status = Instant::now() + Duration::from_secs(2);
+        }
+        rescan = false;
         let devices: Vec<_> = adapters
             .values()
             .flat_map(|a| a.pads.iter().map(|p| &p.device))
             .collect();
-        let mut events = linux::reports(&devices)?.into_iter();
+        let mut events = linux::reports(&devices, watch, &mut rescan)?.into_iter();
         let now = Instant::now();
         for a in adapters.values_mut() {
-            let mut gone = Vec::new();
-            for (i, pad) in a.pads.iter_mut().enumerate() {
+            let mut failed = false;
+            for pad in &mut a.pads {
                 match events.next().unwrap() {
                     Ok(Some(timestamp)) => pad.sample.report(timestamp, now),
                     Ok(None) => (),
-                    Err(_) => gone.push(i),
+                    Err(_) => {
+                        pad.device.monitor(false);
+                        failed = true;
+                    }
                 }
             }
-            if !gone.is_empty() {
-                a.membership_changed();
-                for i in gone.into_iter().rev() {
-                    a.pads.remove(i);
-                }
+            if failed {
+                rescan = true;
+                a.revert(0, "report socket closed");
             }
-            a.tick(now);
+            if !rescan && a.pads.len() > 1 {
+                a.tick(now);
+            }
         }
-        adapters.retain(|_, a| !a.pads.is_empty());
     }
     Ok(())
 }

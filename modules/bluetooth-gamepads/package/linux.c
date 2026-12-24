@@ -29,6 +29,26 @@ void handle_signals(void) {
     signal(SIGINT, stop);
 }
 
+// Subscribe before enumerating sysfs so devices added during startup aren't lost.
+static sd_device_monitor *monitor;
+
+int watch_devices(void) {
+    int r = sd_device_monitor_new(&monitor);
+    if (r >= 0)
+        r = sd_device_monitor_filter_add_match_subsystem_devtype(monitor, "input", NULL);
+    if (r >= 0)
+        r = sd_device_monitor_filter_add_match_subsystem_devtype(monitor, "hid", NULL);
+    if (r >= 0)
+        r = sd_device_monitor_filter_update(monitor);
+    return r < 0 ? r : sd_device_monitor_get_fd(monitor);
+}
+
+void drain_devices(void) {
+    sd_device *device;
+    while (sd_device_monitor_receive(monitor, &device) > 0)
+        sd_device_unref(device);
+}
+
 int is_joystick(const char *path) {
     sd_device *device;
     const char *value;

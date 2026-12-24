@@ -41,7 +41,6 @@
         RestartSec = 5;
         CapabilityBoundingSet = ["CAP_NET_RAW" "CAP_NET_ADMIN"];
         DevicePolicy = "closed";
-        DeviceAllow = ["char-hidraw r"];
         RestrictAddressFamilies = ["AF_BLUETOOTH" "AF_UNIX" "AF_NETLINK"];
         NoNewPrivileges = true;
         ProtectSystem = "strict";

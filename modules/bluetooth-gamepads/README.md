@@ -12,9 +12,9 @@ This module prioritizes consistent responsiveness across all players, balancing 
 
 Pair controllers through your usual Bluetooth settings. The service runs automatically without additional configuration.
 
-When report gaps persist for two 10-second samples, the service can test a 12.5 ms interval on a busy Bluetooth Classic link. It changes one link at a time and checks the effect on every active player before keeping an adjustment or trying another.
+When multiple controllers share an adapter, the service looks for irregular delays on the same controller across two consecutive 10-second samples. It can test a 12.5 ms interval on a busy Bluetooth Classic peer and check the effect on all active, monitored controllers.
 
-Faster controllers may report less often. A brief recheck of default timing after 10 minutes can cause a momentary stutter. A change in the set of controllers starts a fresh assessment.
+Faster controllers may report less often. The service keeps successful adjustments while performance holds and reassesses when controllers connect or disconnect.
 
 ## Diagnostics
 
@@ -29,7 +29,7 @@ Adapter 1   Controllers: 4   Scheduling: Adjusted
 Controller                        Rate      P50      P95      P99   Status
 DualSense                        80 Hz    12 ms    21 ms    35 ms   Adjusted
 Switch Pro                       66 Hz    15 ms    24 ms    39 ms   Normal
-Xbox Wireless                    63 Hz    16 ms    22 ms    31 ms   Normal
+Xbox Wireless                    Unmonitored
 8BitDo Ultimate                  60 Hz    16 ms    25 ms    38 ms   Normal
 ```
 
@@ -47,7 +47,7 @@ journalctl -fu bluetooth-gamepads
 
 ## Compatibility and safeguards
 
-- Uses kernel timestamps for Bluetooth Classic input packets. Low Energy and unsupported links use `hidraw` for monitoring only.
+- Uses kernel timestamps for Bluetooth Classic input packets. A lone controller, Low Energy controllers and unsupported links appear as `Unmonitored` without timing statistics.
 - Requires Linux to identify the Bluetooth HID device as a joystick. Pairing and adapter-wide settings stay under BlueZ control.
 - Preserves Bluetooth authentication and leaves non-gamepad devices unchanged.
 - Requests a return to Active mode on stalls, unsuccessful trials, controller changes, or service shutdown. The service checks for confirmation, retries once, and logs unconfirmed recovery.
@@ -57,4 +57,6 @@ journalctl -fu bluetooth-gamepads
 
 Adapter firmware, controller capabilities, kernel support, interference, and signal quality constrain performance. The service cannot guarantee a specific latency, report rate, or controller count.
 
-The service can retry a failed trial after a two-minute cooldown. If the adapter stops responding, reconnect the affected controller to clear its link settings.
+The service can retry an unsuccessful trial after two minutes. If it cannot confirm a timing change or recovery, it suspends new trials on that adapter until the affected controller disconnects. A service restart clears this precaution.
+
+See the [design contract](CONTRIBUTING.md) before changing the module.

@@ -61,14 +61,19 @@ impl Stats {
     }
 }
 
-pub fn candidates(stats: &[Stats]) -> Vec<usize> {
+pub fn candidates(previous: &[Stats], stats: &[Stats]) -> Vec<usize> {
+    // A naturally slow, regular stream can cross the absolute gap limits.
+    // Require bursts of late reports on the same peer in both windows.
+    let late = |s: Stats| s.degraded() && (s.p95 >= 2 * s.p50 || s.p99 >= 3 * s.p50);
+    let busy = |s: Stats| s.hz > 80 || (s.hz >= 50 && s.degraded());
     let mut targets: Vec<_> = (0..stats.len())
         .filter(|&i| {
-            (stats[i].hz > 80 || (stats[i].hz >= 50 && stats[i].degraded()))
+            busy(previous[i])
+                && busy(stats[i])
                 && stats
                     .iter()
                     .enumerate()
-                    .any(|(j, s)| j != i && s.degraded())
+                    .any(|(j, s)| j != i && late(previous[j]) && late(*s))
         })
         .collect();
     targets.sort_by_key(|&i| std::cmp::Reverse(stats[i].hz));
@@ -187,12 +192,29 @@ mod tests {
 
     #[test]
     fn needs_both_contention_and_a_busy_sender() {
+        let candidates = |s: &[Stats]| candidates(s, s);
         assert_eq!(candidates(&[FAST, SLOW, OK, FAST]), [0, 3]);
         assert_eq!(candidates(&[Stats { hz: 60, ..SLOW }; 4]), [0, 1, 2, 3]);
         assert_eq!(candidates(&[FAST, Stats { hz: 4, ..SLOW }]), [0]);
         assert!(candidates(&[FAST, OK, Stats::default()]).is_empty());
         assert!(candidates(&[FAST, Stats { hz: 2, ..SLOW }]).is_empty());
         assert!(candidates(&[SLOW]).is_empty());
+    }
+
+    #[test]
+    fn leave_regular_slow_streams_and_transient_gaps_alone() {
+        let steady = Stats {
+            hz: 10,
+            p50: 100,
+            p95: 102,
+            p99: 105,
+        };
+        for healthy in [[FAST, steady], [FAST, OK], [FAST, FAST], [OK, OK]] {
+            assert!(candidates(&healthy, &healthy).is_empty());
+            assert!(candidates(&healthy, &[FAST, SLOW]).is_empty());
+        }
+        assert!(candidates(&[FAST, SLOW, OK], &[FAST, OK, SLOW]).is_empty());
+        assert!(candidates(&[FAST; 4], &[FAST; 4]).is_empty());
     }
 
     #[test]
@@ -211,7 +233,7 @@ mod tests {
         let better = [OK, OK, FAST, SLOW];
         assert_eq!(first.evaluate(&better), Decision::Keep);
         assert_eq!(first.evaluate(&better), Decision::Explore);
-        assert_eq!(candidates(&better), [2]);
+        assert_eq!(candidates(&better, &better), [2]);
         let mut second = Step::new(2, better.to_vec());
         assert_eq!(second.evaluate(&[OK, SLOW, OK, OK]), Decision::Revert);
         assert_eq!(first.evaluate(&better), Decision::Explore);
