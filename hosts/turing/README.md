@@ -8,6 +8,8 @@ Installs [shared agent CLI tools](../../modules/agent-tools) into the user envir
 
 Installs the [Blood compiler and standard library](https://github.com/itsethandev/blood-flake) system-wide.
 
+Retries failed Bluetooth connections for [original Switch Pro Controllers](../../modules/switch-pro-controller/).
+
 Installs Helium alongside Zen, the default browser, and Cogfly for managing Hollow Knight: Silksong mods.
 
 Adds `Hyper + F13` to hold dictation and Discord push-to-mute together, leaving their individual bindings unchanged. See [Hotkeys](../../docs/hotkeys.md#keyboard-macro-hotkeys).

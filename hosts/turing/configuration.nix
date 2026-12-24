@@ -30,6 +30,7 @@
         recording
         ssh
         steam-frame
+        switch-pro-controller
         tailscale
         zsa-keyboard
       ]);
