@@ -24,6 +24,8 @@ Inlay hints and CodeLens start off. Toggle them in the current buffer with `Spac
 
 Use `[b` and `]b` to move between buffers and `Space fb` to pick one. `Space bd` closes the current buffer. `Space bo` closes other unmodified file buffers, keeping unsaved edits and terminals open.
 
+Use `Space fs` to find symbols and `Space fd` to find diagnostics in the current file. `Space fS` searches workspace symbols as you type. `Space fD` lists project diagnostics, including workspace results when the language server supports them.
+
 Git reviews compare tracked files with `HEAD`, combining staged and unstaged changes. Use `Space gd` for the current file, `Space gD` for the project, and `Space gp` to preview a hunk inline. Move between hunks with `[h` and `]h`, or between files in the explorer with `[f` and `]f`.
 
 The tabline is hidden. CodeDiff tabs show `DIFF` in the statusline and hide CodeLens until you return to editing. Diffs and inline previews tint added lines green and deleted lines red, using the terminal palette when Stylix is enabled.

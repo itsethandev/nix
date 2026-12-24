@@ -69,6 +69,15 @@
           files(project_directory(), true)
         end, { desc = "Find project files including ignored" })
 
+        vim.keymap.set("n", "<leader>fs", telescope.lsp_document_symbols, { desc = "Find file symbols" })
+        vim.keymap.set("n", "<leader>fS", telescope.lsp_dynamic_workspace_symbols, { desc = "Find workspace symbols" })
+        vim.keymap.set("n", "<leader>fd", function()
+          telescope.diagnostics({ bufnr = 0 })
+        end, { desc = "Find file diagnostics" })
+        vim.keymap.set("n", "<leader>fD", function()
+          telescope.diagnostics({ root_dir = project_directory(), workspace = true })
+        end, { desc = "Find workspace diagnostics" })
+
         vim.keymap.set("n", "<leader>fr", function()
           local paths = vim.tbl_keys(visited)
           table.sort(paths, function(a, b) return visited[a] > visited[b] end)

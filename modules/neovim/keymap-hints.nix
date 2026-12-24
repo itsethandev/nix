@@ -90,6 +90,7 @@
             buffer, buffer .. "d", buffer .. "o",
             code, code .. "a", code .. "c", code .. "d", code .. "f", code .. "l", code .. "r",
             find, find .. "f", find .. "F", find .. "g", find .. "r", find .. "b", find .. "h", leader .. "/",
+            find .. "s", find .. "S", find .. "d", find .. "D",
             git, git .. "d", git .. "D", git .. "p",
             toggle, toggle .. "d", toggle .. "f", toggle .. "h", toggle .. "l", toggle .. "r", toggle .. "w",
             toggle .. "D", toggle .. "F", toggle .. "H", toggle .. "L", toggle .. "R", toggle .. "W",
