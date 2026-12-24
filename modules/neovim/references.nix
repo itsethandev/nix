@@ -1,6 +1,11 @@
 {
   flake.modules.homeManager.neovim.programs.nixvim.lsp.luaConfig.content = ''
     do
+      local muted = vim.api.nvim_get_hl(0, { name = "Comment", link = false })
+      for _, kind in ipairs({ "Text", "Read", "Write" }) do
+        vim.api.nvim_set_hl(0, "LspReference" .. kind, { underline = true, sp = muted.fg })
+      end
+
       local group = vim.api.nvim_create_augroup("ReferenceHighlights", { clear = true })
       local method = "textDocument/documentHighlight"
       local default = true
@@ -8,7 +13,6 @@
 
       local function clear()
         if not pending then return end
-        if not pending:is_closing() then pending:close() end
         pending = nil
         vim.lsp.buf.clear_references()
       end
@@ -24,18 +28,15 @@
         end
 
         -- Ignore late replies after the cursor moves or the user changes modes.
-        local timer
-        timer = vim.defer_fn(function()
-          if pending ~= timer then return end
-          vim.lsp.buf_request(buf, method, function(client)
-            return vim.lsp.util.make_position_params(0, client.offset_encoding)
-          end, function(err, result, ctx)
-            if pending == timer and not err then
-              vim.lsp.handlers[method](err, result, ctx)
-            end
-          end)
-        end, 300)
-        pending = timer
+        local request = {}
+        pending = request
+        vim.lsp.buf_request(buf, method, function(client)
+          return vim.lsp.util.make_position_params(0, client.offset_encoding)
+        end, function(err, result, ctx)
+          if pending == request and not err then
+            vim.lsp.handlers[method](err, result, ctx)
+          end
+        end)
       end
 
       vim.api.nvim_create_autocmd({ "CursorMoved", "ModeChanged", "BufEnter", "WinEnter" }, {
