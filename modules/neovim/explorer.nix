@@ -4,6 +4,7 @@
       enable = true;
       settings = {
         default_file_explorer = false;
+        lsp_file_methods.autosave_changes = "unmodified";
         keymaps.q = "actions.close";
         win_options = {
           number = false;

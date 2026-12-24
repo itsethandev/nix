@@ -24,6 +24,8 @@ In normal mode, moving onto a symbol immediately requests its references from th
 
 When the language server supports renaming, press `Space cr` on a symbol and type a new name to preview the changes. Press `Enter` to apply or `Esc` to cancel.
 
+When you move or rename files in Oil, an active language server with file rename support can update imports. Oil saves those updates automatically in files that had no unsaved edits. Save already modified buffers yourself.
+
 Inlay hints and CodeLens start off. Toggle them in the current buffer with `Space uh` and `Space ul`, or globally with `Space uH` and `Space uL`.
 
 Use `[b` and `]b` to move between buffers and `Space fb` to pick one. `Space bd` closes the current buffer. `Space bo` closes other unmodified file buffers, keeping unsaved edits and terminals open.
