@@ -44,6 +44,14 @@ Integrate with another capability only when it is independently selected. Do not
 
 ## Design and maintenance
 
+### Prefer invisible design
+
+Where practical, design features so that enabling them is sufficient. Preserve existing workflows, choose sensible defaults, and minimize the attention, configuration, and knowledge required from users.
+
+When a feature is unnecessary, unsupported, or unavailable, preserve the user's existing experience. Prefer automatic recovery and optional diagnostics.
+
+Apply this preference according to the feature's purpose. Interactive tools, user-facing applications, and intentionally configurable workflows should provide clear, discoverable interfaces.
+
 ### Keep module READMEs minimal and current
 
 Each consumable feature, host, and development shell has a colocated `README.md`. Describe what selecting it enables, installs, or changes, with supported platforms and caller prerequisites where relevant. Include only enough to understand its effects; omit implementation narration, plans, and history. Update the README alongside behavior changes. Structural plumbing and private configuration fragments do not need separate READMEs.
