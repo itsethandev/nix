@@ -16,6 +16,7 @@
       [inputs.home-manager.nixosModules.home-manager]
       ++ (with config.flake.modules.nixos; [
         backups
+        bluetooth-gamepads
         containers
         desktop
         file-sharing
