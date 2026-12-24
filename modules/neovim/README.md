@@ -12,6 +12,8 @@ Insert mode automatically pairs parentheses, square brackets, braces, single and
 
 `mini.surround` uses `s` as a prefix. Use `saiw"` to quote a word, `sdq` to remove the quotes, and `srq'` to replace them with single quotes. `sfq` and `sFq` jump to the right and left quotes, and `shq` highlights the pair. Use `cl` for the original substitute command.
 
+In Visual mode, `p` pastes without changing the clipboard and `P` copies the replaced text to the clipboard. Yanked text flashes in the selection color for 150 ms.
+
 `Alt-j` and `Alt-k` move the current line or selection down and up. `Alt-h` and `Alt-l` shift indentation left and right, or move a character or block selection horizontally.
 
 In JSX and TSX, link destinations are underlined and anchor labels use normal text.
