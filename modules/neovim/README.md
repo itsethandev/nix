@@ -18,6 +18,8 @@ In JSX and TSX, link destinations are underlined and anchor labels use normal te
 
 Blood files (`.blood`) use Tree-sitter highlighting and indentation, with `gc` for line comments. On `x86_64-linux`, `blood lsp` provides hover information, go-to-definition, and symbol search.
 
+In normal mode, pause on a symbol for 300 ms to highlight its references in the current buffer when the language server supports it. `Space ur` toggles highlighting for the buffer. `Space uR` toggles it globally and resets buffer overrides.
+
 Inlay hints and CodeLens start off. Toggle them in the current buffer with `Space uh` and `Space ul`, or globally with `Space uH` and `Space uL`.
 
 Use `[b` and `]b` to move between buffers and `Space fb` to pick one. `Space bd` closes the current buffer. `Space bo` closes other unmodified file buffers, keeping unsaved edits and terminals open.
