@@ -1,6 +1,7 @@
 {
   flake.modules.homeManager.neovim.programs.nixvim = {
     plugins.lspconfig.enable = true;
+    plugins.inc-rename.enable = true;
     lsp.servers = {
       cssls.enable = true;
       html.enable = true;
@@ -126,7 +127,7 @@
             { "gK", "signatureHelp", vim.lsp.buf.signature_help, "Signature help" },
             { "<leader>ca", "codeAction", vim.lsp.buf.code_action, "Code action", { "n", "x" } },
             { "<leader>cc", "codeLens", vim.lsp.codelens.run, "Run CodeLens" },
-            { "<leader>cr", "rename", vim.lsp.buf.rename, "Rename symbol" },
+            { "<leader>cr", "rename", ":IncRename ", "Rename symbol" },
             { "<leader>uh", "inlayHint", function()
               local filter = { bufnr = event.buf }
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
