@@ -97,6 +97,10 @@
       }
       // lib.optionalAttrs (options ? stylix.enable) {
         stylix.targets.bat.enable = false;
+        # Fish loads conf.d before Stylix runs Base16 in both system and user config.fish.
+        xdg.configFile."fish/conf.d/base16-background.fish".text = ''
+          status is-interactive; and set -gx BASE16_SHELL_SET_BACKGROUND false
+        '';
       };
   };
   flake.modules.darwin.terminal = {config, ...}: {
