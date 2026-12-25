@@ -43,12 +43,12 @@
             return MiniStatusline.combine_groups({
               { hl = mode_hl, strings = { mode:upper() } },
               { hl = "DiagnosticInfo", strings = { diff and "DIFF" or "" } },
-              { hl = "StatusLine", strings = { branch } },
+              { hl = "Comment", strings = { branch } },
               { hl = "StatusLine", strings = { filename .. modified } },
               "%=",
               { hl = "DiagnosticError", strings = { errors and "E:" .. errors or "" } },
               { hl = "DiagnosticWarn", strings = { warnings and "W:" .. warnings or "" } },
-              { hl = "StatusLine", strings = { picking and (pos[1] .. ":" .. (pos[2] + 1)) or "%l:%v" } },
+              { hl = "Comment", strings = { picking and (pos[1] .. ":" .. (pos[2] + 1)) or "%l:%v" } },
             })
           end
         '';

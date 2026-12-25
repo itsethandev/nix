@@ -239,27 +239,42 @@
           for _, severity in ipairs({ "Error", "Warn", "Info", "Hint", "Ok" }) do
             accents[severity] = vim.api.nvim_get_hl(0, { name = "Diagnostic" .. severity, link = false }).fg
           end
+          local modes = {
+            Normal = accents.Info, Command = accents.Warn, Replace = accents.Error, Other = text,
+            Insert = vim.api.nvim_get_hl(0, { name = "MiniIconsGreen", link = false }).fg,
+            Visual = vim.api.nvim_get_hl(0, { name = "MiniIconsPurple", link = false }).fg,
+          }
 
           local function apply_palette(background)
-            local opaque = luminance(text) < 4.5 * luminance(background)
-            local bg = opaque and base or background
-            local cursor, surface, selection = tint(bg, 0.04), tint(bg, 0.05), tint(bg, 0.18)
+            -- Without an OSC 11 reply, let the terminal paint the surfaces.
+            local opaque = background and luminance(text) < 4.5 * luminance(background)
+            local bg = opaque and base or background or base
+            local cursor = background and tint(bg, 0.04) or "NONE"
+            local surface = background and tint(bg, 0.05) or "NONE"
+            local contrast_bg = background and surface or base
+            local selection = tint(bg, 0.18)
             for _, group in ipairs(canvas) do
               update_highlight(group, { bg = opaque and base or "NONE", ctermbg = "NONE" })
             end
-            for _, group in ipairs({ "CursorLine", "CursorLineNr", "CursorLineFold", "CursorLineSign" }) do
+            update_highlight("CursorLineNr", { fg = text, bg = cursor, bold = true })
+            for _, group in ipairs({ "CursorLine", "CursorLineFold", "CursorLineSign" }) do
               update_highlight(group, { bg = cursor })
             end
             for _, group in ipairs({ "NormalFloat", "StatusLineNC", "Pmenu", "WhichKeySeparator" }) do
               update_highlight(group, { bg = surface })
             end
             for _, group in ipairs({ "LineNr", "LineNrAbove", "LineNrBelow", "Comment" }) do
-              update_highlight(group, { fg = readable(muted, cursor, 4.5) })
+              update_highlight(group, { fg = readable(muted, contrast_bg, 4.5) })
             end
             for severity, color in pairs(accents) do
-              update_highlight("DiagnosticFloating" .. severity, { fg = readable(color, surface, 4.5), bg = surface })
+              update_highlight("DiagnosticFloating" .. severity, { fg = readable(color, contrast_bg, 4.5), bg = surface })
             end
-            local border = readable(bg, surface, 2.5)
+            for mode, color in pairs(modes) do
+              vim.api.nvim_set_hl(0, "MiniStatuslineMode" .. mode, {
+                fg = readable(color, contrast_bg, 4.5), bg = surface, bold = true,
+              })
+            end
+            local border = readable(bg, contrast_bg, 1.8)
             update_highlight("FloatBorder", { fg = border, bg = surface })
             update_highlight("FloatTitle", { fg = text, bg = surface, bold = true })
             update_highlight("WinSeparator", { fg = border, bg = opaque and base or "NONE" })
@@ -267,11 +282,10 @@
             update_highlight("Visual", { bg = selection, fg = selected_text == text and "NONE" or selected_text })
             update_highlight("PmenuSel", { fg = selected_text, bg = selection, reverse = false })
           end
-          apply_palette(base)
+          apply_palette()
 
           -- Neovim's initial OSC 11 query runs before user config and only sets 'background'.
-          vim.api.nvim_create_autocmd("VimEnter", {
-            once = true,
+          vim.api.nvim_create_autocmd({ "VimEnter", "VimResume", "FocusGained" }, {
             callback = function() vim.api.nvim_ui_send("\027]11;?\007") end,
           })
           vim.api.nvim_create_autocmd("TermResponse", {
