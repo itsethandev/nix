@@ -165,12 +165,16 @@
           end, { desc = "Toggle visual wrap globally" })
 
           for _, group in ipairs({
+            "Normal",
+            "NormalNC",
             "LineNr",
             "LineNrAbove",
             "LineNrBelow",
             "SignColumn",
+            "FoldColumn",
+            "Folded",
           }) do
-            vim.cmd.highlight(group .. " guibg=bg")
+            vim.cmd.highlight(group .. " guibg=NONE ctermbg=NONE")
           end
 
           local function update_highlight(group, changes)

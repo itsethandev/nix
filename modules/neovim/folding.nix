@@ -29,11 +29,6 @@
           vim.keymap.set("n", "zK", ufo.peekFoldedLinesUnderCursor, { desc = "Preview folded lines" })
         '';
       };
-
-      extraConfigLuaPost = ''
-        vim.cmd.highlight("FoldColumn guibg=bg")
-        vim.cmd.highlight("Folded guibg=NONE ctermbg=NONE")
-      '';
     };
   };
 }

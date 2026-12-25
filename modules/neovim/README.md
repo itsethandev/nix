@@ -4,6 +4,8 @@ Launch `nvim` without a file for the home screen. Use `f` to find files, `/` to 
 
 Commands (`:`) and searches (`/`, `?`) open in a floating bar. Use `Tab` to cycle through command suggestions.
 
+The editor, gutter, and home screen use the terminal's background. Popups, the statusline, and the cursor line keep their theme colors.
+
 The Home Manager module sets Neovim as the default editor with `vi` and `vim` aliases, language servers, formatting, folding, file navigation, and WhichKey hints.
 
 A single vertical guide marks the current indentation block. Buffers open with all folds expanded. Only closed folds show a chevron in the gutter. Use `za` to toggle a fold, `zM` to close all folds, `zR` to open them, and `zK` to preview a closed fold.
