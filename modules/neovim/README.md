@@ -28,6 +28,8 @@ In normal mode, moving onto a symbol immediately requests its references from th
 
 Diagnostics use colored gutter icons and undercurls. `Space cd` shows the current line's diagnostics in severity order, with the source and code when available.
 
+ESLint, Oxlint, and Biome report diagnostics in projects that configure them. ESLint needs the project's ESLint installation. Linting does not apply fixes on save.
+
 When the language server supports renaming, press `Space cr` on a symbol and type a new name to preview the changes. Press `Enter` to apply or `Esc` to cancel.
 
 When you move or rename files in Oil, an active language server with file rename support can update imports. Oil saves those updates automatically in files that had no unsaved edits. Save already modified buffers yourself.
@@ -35,6 +37,8 @@ When you move or rename files in Oil, an active language server with file rename
 Inlay hints and CodeLens start off. Toggle them in the current buffer with `Space uh` and `Space ul`, or globally with `Space uH` and `Space uL`.
 
 Use `[b` and `]b` to move between buffers and `Space fb` to pick one. `Space bd` closes the current buffer. `Space bo` closes other unmodified file buffers, keeping unsaved edits and terminals open.
+
+Neovim restores the last cursor position when reopening a file. It checks for external edits when focus returns, a terminal closes, you enter a buffer, or the cursor rests in Normal mode. Only unmodified files reload automatically.
 
 Use `Space fs` to find symbols and `Space fd` to find diagnostics in the current file. `Space fS` searches workspace symbols as you type. `Space fD` lists project diagnostics, including workspace results when the language server supports them.
 

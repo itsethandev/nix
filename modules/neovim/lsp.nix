@@ -24,11 +24,24 @@
       };
     };
     lsp.servers = {
+      biome = {
+        enable = true;
+        packageFallback = true;
+      };
       cssls.enable = true;
+      eslint = {
+        enable = true;
+        packageFallback = true;
+      };
       html.enable = true;
       jsonls.enable = true;
       marksman.enable = true;
       nixd.enable = true;
+      oxlint = {
+        enable = true;
+        packageFallback = true;
+        config.workspace_required = true;
+      };
       rust_analyzer.enable = true;
       tombi.enable = true;
       tsc = {
