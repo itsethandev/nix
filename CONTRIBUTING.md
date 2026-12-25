@@ -2,9 +2,7 @@
 
 ## Before editing
 
-- Read the Nix that controls the behavior you want to change.
-- Keep input pins unless an update is requested.
-- For refactors, capture a baseline. Keep verification files outside the repository.
+Read the Nix that controls the behavior you want to change.
 
 ## Place a change
 
@@ -76,7 +74,7 @@ The [checks](modules/checks.nix) cover layout, documentation links, formatting a
 
 - Evaluate affected deployments. Test independent consumers as needed.
 - Check runtime behavior where relevant. The checks skip dependency builds, shell hooks and deferred feature bodies.
-- For refactors, compare system and Home Manager derivations against the baseline. Check generated files and activation behavior where relevant.
+- For refactors, check system and Home Manager derivations, generated files and activation behavior where relevant.
 - Report platform limits and anything left unverified.
 
 ## Write architecture checks
