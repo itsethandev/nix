@@ -10,6 +10,8 @@ Follow the [dendritic pattern](https://github.com/mightyiam/dendritic). Every Ni
 - [Hosts](hosts/CONTRIBUTING.md) select features and supply deployment settings.
 - [Development shells](shells/CONTRIBUTING.md) provide project environments.
 
+## Organize modules
+
 - **Group by behavior.** Keep settings, dependencies, shortcuts and package sources together. Split files by responsibility when it makes changes easier to find.
 - **Export modules through typed options.** The export sets the class and name: [appearance-macos](modules/appearance-macos/module.nix) exports `flake.modules.darwin.appearance`. Check outputs across the whole directory.
 
