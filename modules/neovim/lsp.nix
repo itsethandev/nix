@@ -13,14 +13,6 @@
         header = false;
         prefix = "";
         suffix = "";
-        format.__raw = ''
-          function(d)
-            local labels = { "Error", "Warning", "Info", "Hint" }
-            local source = d.source and " · " .. d.source or ""
-            local code = d.code and " (" .. d.code .. ")" or ""
-            return labels[d.severity] .. source .. code .. "\n" .. d.message
-          end
-        '';
       };
     };
     lsp.servers = {
@@ -52,7 +44,23 @@
     };
     lsp.luaConfig.content = ''
       vim.keymap.set("n", "<leader>cd", function()
-        vim.diagnostic.open_float({ scope = "line" })
+        local separator = ""
+        local _, win = vim.diagnostic.open_float({
+          scope = "line",
+          max_height = math.max(3, math.floor(vim.o.lines * 0.45)),
+          max_width = math.min(80, vim.o.columns - 4),
+          format = function(d)
+            local labels = { "Error", "Warning", "Info", "Hint" }
+            local source = d.source and " · " .. d.source or ""
+            local code = d.code and " (" .. d.code .. ")" or ""
+            local heading = separator .. labels[d.severity] .. source .. code
+            separator = "\n"
+            return heading .. "\n" .. d.message
+          end,
+        })
+        if win and vim.api.nvim_win_text_height(win, {}).all > vim.api.nvim_win_get_height(win) then
+          vim.api.nvim_win_set_config(win, { footer = " More ", footer_pos = "right" })
+        end
       end, { desc = "Line diagnostics" })
       vim.keymap.set("n", "<leader>cl", "<cmd>checkhealth vim.lsp<cr>", { desc = "LSP info" })
 

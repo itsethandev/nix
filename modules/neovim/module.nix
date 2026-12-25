@@ -32,6 +32,9 @@
           smartindent = true;
           linebreak = true;
           breakindent = true;
+          # A nonempty showbreak keeps mini.indentscope from overlaying wrapped text.
+          showbreak = " ";
+          breakindentopt = "shift:-1";
           textwidth = 80;
 
           # Line numbers
@@ -67,6 +70,7 @@
           cursorline = true;
           virtualedit = "block";
           laststatus = 3;
+          showmode = false;
           showtabline = 0;
           timeoutlen = 300;
         };
@@ -164,7 +168,8 @@
             end
           end, { desc = "Toggle visual wrap globally" })
 
-          for _, group in ipairs({
+          local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+          local canvas = {
             "Normal",
             "NormalNC",
             "LineNr",
@@ -173,9 +178,7 @@
             "SignColumn",
             "FoldColumn",
             "Folded",
-          }) do
-            vim.cmd.highlight(group .. " guibg=NONE ctermbg=NONE")
-          end
+          }
 
           local function update_highlight(group, changes)
             local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
@@ -183,10 +186,79 @@
             vim.api.nvim_set_hl(0, group, vim.tbl_extend("force", hl, changes))
           end
 
-          local panel = vim.api.nvim_get_hl(0, { name = "NormalFloat", link = false })
-          local muted = vim.api.nvim_get_hl(0, { name = "Comment", link = false })
-          update_highlight("FloatBorder", { fg = muted.fg, bg = panel.bg })
-          update_highlight("FloatTitle", { fg = panel.fg, bg = panel.bg, bold = true })
+          local yellow = "${yellow}"
+          for _, group in ipairs({ "DiagnosticWarn", "DiagnosticFloatingWarn" }) do
+            update_highlight(group, { fg = yellow, ctermfg = 11 })
+          end
+
+          local function rgb(r, g, b)
+            return r * 65536 + g * 256 + b
+          end
+
+          local function map_rgb(color, fn)
+            return fn(math.floor(color / 65536)), fn(math.floor(color / 256) % 256), fn(color % 256)
+          end
+
+          local function tint(color, amount)
+            return rgb(map_rgb(color, function(value)
+              return math.floor(value + (255 - value) * amount + 0.5)
+            end))
+          end
+
+          -- Relative luminance with the contrast ratio's black-level offset.
+          local function luminance(color)
+            local r, g, b = map_rgb(color, function(value)
+              local v = value / 255
+              return v <= 0.04045 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4
+            end)
+            return 0.05 + 0.2126 * r + 0.7152 * g + 0.0722 * b
+          end
+
+          local function readable(fg, bg, ratio)
+            local target = luminance(bg) * ratio
+            for step = 0, 20 do
+              local color = tint(fg, step / 20)
+              if luminance(color) >= target then return color end
+            end
+            return 0xffffff
+          end
+
+          local base = normal.bg or 0x2d2d2d
+          local text = normal.fg or 0xcccccc
+          local muted = vim.api.nvim_get_hl(0, { name = "Comment", link = false }).fg or text
+          local accents = {}
+          for _, severity in ipairs({ "Error", "Warn", "Info", "Hint", "Ok" }) do
+            accents[severity] = vim.api.nvim_get_hl(0, { name = "Diagnostic" .. severity, link = false }).fg
+          end
+
+          local function apply_palette(background)
+            local opaque = luminance(text) < 4.5 * luminance(background)
+            local bg = opaque and base or background
+            local cursor, surface, selection = tint(bg, 0.04), tint(bg, 0.05), tint(bg, 0.18)
+            for _, group in ipairs(canvas) do
+              update_highlight(group, { bg = opaque and base or "NONE", ctermbg = "NONE" })
+            end
+            for _, group in ipairs({ "CursorLine", "CursorLineNr", "CursorLineFold", "CursorLineSign" }) do
+              update_highlight(group, { bg = cursor })
+            end
+            for _, group in ipairs({ "NormalFloat", "StatusLineNC", "Pmenu", "WhichKeySeparator" }) do
+              update_highlight(group, { bg = surface })
+            end
+            for _, group in ipairs({ "LineNr", "LineNrAbove", "LineNrBelow", "Comment" }) do
+              update_highlight(group, { fg = readable(muted, cursor, 4.5) })
+            end
+            for severity, color in pairs(accents) do
+              update_highlight("DiagnosticFloating" .. severity, { fg = readable(color, surface, 4.5), bg = surface })
+            end
+            local border = readable(bg, surface, 2.5)
+            update_highlight("FloatBorder", { fg = border, bg = surface })
+            update_highlight("FloatTitle", { fg = text, bg = surface, bold = true })
+            update_highlight("WinSeparator", { fg = border, bg = opaque and base or "NONE" })
+            local selected_text = readable(text, selection, 4.5)
+            update_highlight("Visual", { bg = selection, fg = selected_text == text and "NONE" or selected_text })
+            update_highlight("PmenuSel", { fg = selected_text, bg = selection, reverse = false })
+          end
+          apply_palette(base)
 
           -- Neovim's initial OSC 11 query runs before user config and only sets 'background'.
           vim.api.nvim_create_autocmd("VimEnter", {
@@ -199,40 +271,12 @@
               if not r or #r > 4 or #g > 4 or #b > 4 then return end
 
               local function channel(hex)
-                return tonumber(hex, 16) / (16 ^ #hex - 1)
+                return math.floor(255 * tonumber(hex, 16) / (16 ^ #hex - 1) + 0.5)
               end
-              r, g, b = channel(r), channel(g), channel(b)
-              -- Keep the dark theme's panels readable on light terminals.
-              if 0.299 * r + 0.587 * g + 0.114 * b >= 0.5 then return end
-
-              local function tint(amount)
-                local function mix(value)
-                  return math.floor((value + (1 - value) * amount) * 255 + 0.5)
-                end
-                return string.format("#%02x%02x%02x", mix(r), mix(g), mix(b))
-              end
-
-              local cursor, surface, selection = tint(0.04), tint(0.05), tint(0.12)
-              for _, name in ipairs({ "CursorLine", "CursorLineNr", "CursorLineFold", "CursorLineSign" }) do
-                update_highlight(name, { bg = cursor })
-              end
-              for _, name in ipairs({
-                "NormalFloat", "FloatTitle", "StatusLineNC", "Pmenu", "WhichKeySeparator",
-                "DiagnosticFloatingError", "DiagnosticFloatingWarn", "DiagnosticFloatingInfo",
-                "DiagnosticFloatingHint", "DiagnosticFloatingOk",
-              }) do
-                update_highlight(name, { bg = surface })
-              end
-              update_highlight("FloatBorder", { fg = tint(0.25), bg = surface })
-              update_highlight("Visual", { bg = selection })
-              update_highlight("PmenuSel", { bg = selection, reverse = false })
+              apply_palette(rgb(channel(r), channel(g), channel(b)))
             end,
           })
 
-          local yellow = "${yellow}"
-          for _, group in ipairs({ "DiagnosticWarn", "DiagnosticFloatingWarn" }) do
-            update_highlight(group, { fg = yellow, ctermfg = 11 })
-          end
           for _, severity in ipairs({ "Error", "Warn", "Info", "Hint" }) do
             local color = vim.api.nvim_get_hl(0, { name = "Diagnostic" .. severity, link = false })
             vim.api.nvim_set_hl(0, "DiagnosticSign" .. severity, { fg = color.fg, ctermfg = color.ctermfg })

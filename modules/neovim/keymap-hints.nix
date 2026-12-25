@@ -14,6 +14,15 @@
     icons = icon: color: map (pattern: {inherit pattern icon color;});
   in {
     enable = true;
+    luaConfig.post = ''
+      local function fit_hints()
+        local options = require("which-key.config").options
+        options.show_help = vim.o.columns >= 60
+        options.show_keys = options.show_help
+        options.win.padding = vim.o.lines < 18 and { 0, 1 } or { 1, 2 }
+      end
+      vim.api.nvim_create_autocmd({ "VimEnter", "VimResized" }, { callback = vim.schedule_wrap(fit_hints) })
+    '';
     settings = {
       triggers = map (key: {
         __unkeyed-1 = key;

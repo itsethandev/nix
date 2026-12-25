@@ -60,6 +60,20 @@
 
       plugins.codediff = {
         enable = true;
+        luaConfig.post = ''
+          -- Keep both panes aligned: return to inline mode instead of wrapping one side.
+          vim.api.nvim_create_autocmd({ "VimResized", "TabEnter" }, {
+            callback = function()
+              local tab = vim.api.nvim_get_current_tabpage()
+              local session = require("codediff.ui.lifecycle").get_session(tab)
+              if session and session.layout == "side-by-side" and not session.result_win
+                and vim.api.nvim_win_is_valid(session.modified_win)
+                and vim.api.nvim_win_get_width(session.modified_win) < 48 then
+                require("codediff.ui.view").toggle_layout(tab)
+              end
+            end,
+          })
+        '';
         settings.highlights = {
           line_insert = added;
           line_delete = removed;

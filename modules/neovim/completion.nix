@@ -51,7 +51,12 @@
             auto_show = true;
             auto_show_delay_ms = 400;
             update_delay_ms = 400;
-            window.border = "rounded";
+            window = {
+              border = "rounded";
+              desired_min_width = 26;
+              desired_min_height = 3;
+              max_height = 12;
+            };
           };
         };
       };

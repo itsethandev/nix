@@ -5,7 +5,21 @@
 
     plugins.telescope = {
       enable = true;
+      settings.pickers = builtins.listToAttrs (map (name: {
+          inherit name;
+          value.preview_title = "Preview";
+        }) [
+          "find_files"
+          "live_grep"
+          "buffers"
+          "oldfiles"
+          "git_status"
+          "diagnostics"
+          "lsp_document_symbols"
+          "lsp_dynamic_workspace_symbols"
+        ]);
       settings.defaults = {
+        path_display = ["truncate"];
         border = true;
         borderchars = ["─" "│" "─" "│" "╭" "╮" "╯" "╰"];
         winblend = 0;
@@ -90,7 +104,7 @@
             end
           end
 
-          local opts = { sorting_strategy = "ascending" }
+          local opts = { sorting_strategy = "ascending", preview_title = "Preview" }
           require("telescope.pickers").new(opts, {
             prompt_title = "Recent files",
             finder = require("telescope.finders").new_table({
@@ -118,7 +132,12 @@
         end, { desc = "Find open files" })
 
         vim.keymap.set("n", "<leader>fh", function()
-          local opts = { cwd = project_directory(), expand_dir = false, prompt_title = "Changed files" }
+          local root = vim.fs.root(buffer_directory(), ".git")
+          if not root then
+            vim.notify("Not inside a Git repository")
+            return
+          end
+          local opts = { cwd = root, expand_dir = false, prompt_title = "Changed files" }
           local entry = make_entry.gen_from_git_status(opts)
           opts.entry_maker = function(line)
             if not vim.startswith(line, "?? ") then return entry(line) end

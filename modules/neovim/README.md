@@ -4,7 +4,7 @@ Launch `nvim` without a file for the home screen. Use `f` to find files, `/` to 
 
 Commands (`:`) and searches (`/`, `?`) open in a floating bar. Use `Tab` to cycle through command suggestions.
 
-The editor, gutter, and home screen use the terminal's background. When the terminal reports a dark background via OSC 11, Neovim adjusts popups, borders, the statusline, the cursor line, and selections to match. Otherwise it keeps the theme colors.
+The editor, gutter, and home screen use the terminal's background. When the terminal reports its color via OSC 11, Neovim adjusts panels, selections, and text contrast. If the background is too light for the theme, Neovim uses an opaque dark background.
 
 The Home Manager module sets Neovim as the default editor with `vi` and `vim` aliases, language servers, formatting, folding, file navigation, and WhichKey hints.
 
@@ -28,13 +28,13 @@ Blood files (`.blood`) use Tree-sitter highlighting and indentation, with `gc` f
 
 In normal mode, moving onto a symbol immediately requests its references from the language server. Matches in the current buffer get a muted underline. `Space ur` toggles highlighting for the buffer. `Space uR` toggles it globally and resets buffer overrides.
 
-Diagnostics use colored gutter icons and undercurls. `Space cd` shows the current line's diagnostics in severity order, with the source and code when available.
+Diagnostics use colored gutter icons and undercurls. `Space cd` shows the current line's diagnostics in severity order, with the source and code when available. Press it again to focus the popup and scroll with `Ctrl-D` and `Ctrl-U`.
 
 ESLint, Oxlint, and Biome report diagnostics in projects that configure them. ESLint needs the project's ESLint installation. Linting does not apply fixes on save.
 
 When the language server supports renaming, press `Space cr` on a symbol and type a new name to preview the changes. Press `Enter` to apply or `Esc` to cancel.
 
-When you move or rename files in Oil, an active language server with file rename support can update imports. Oil saves those updates automatically in files that had no unsaved edits. Save already modified buffers yourself.
+`nvim .` opens the current directory in Oil. `Space e` opens the project root and `Space E` opens the buffer's directory in a floating window. When you move or rename files in Oil, an active language server with file rename support can update imports. Oil saves those updates automatically in files that had no unsaved edits. Save already modified buffers yourself.
 
 Inlay hints and CodeLens start off. Toggle them in the current buffer with `Space uh` and `Space ul`, or globally with `Space uH` and `Space uL`.
 
@@ -48,4 +48,4 @@ Git reviews compare tracked files with `HEAD`, combining staged and unstaged cha
 
 The tabline is hidden. CodeDiff tabs show `DIFF` in the statusline and hide CodeLens until you return to editing. Diffs and inline previews tint added lines green and deleted lines red, using the terminal palette when Stylix is enabled.
 
-In CodeDiff, `t` switches layouts, `gc` toggles compact mode, and `q` closes the review. Staging, unstaging, discarding changes, and transferring hunks have no CodeDiff shortcuts.
+In CodeDiff, `t` switches layouts, `gc` toggles compact mode, and `q` closes the review. When resizing leaves fewer than 48 columns for a diff pane, the review switches back to inline. Staging, unstaging, discarding changes, and transferring hunks have no CodeDiff shortcuts.

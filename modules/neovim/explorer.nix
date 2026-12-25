@@ -3,7 +3,7 @@
     plugins.oil = {
       enable = true;
       settings = {
-        default_file_explorer = false;
+        default_file_explorer = true;
         lsp_file_methods.autosave_changes = "unmodified";
         keymaps.q = "actions.close";
         win_options = {
