@@ -5,6 +5,7 @@
     options,
     ...
   }: let
+    minWrapWidth = 10;
     yellow =
       if options ? stylix.enable && config.stylix.enable
       then config.lib.stylix.colors.withHashtag.base0A
@@ -32,9 +33,7 @@
           smartindent = true;
           linebreak = true;
           breakindent = true;
-          # A nonempty showbreak keeps mini.indentscope from overlaying wrapped text.
-          showbreak = " ";
-          breakindentopt = "shift:-1";
+          breakindentopt = "min:${toString minWrapWidth}";
           textwidth = 80;
 
           # Line numbers
@@ -94,7 +93,17 @@
                 animation.__raw = ''require("mini.indentscope").gen_animation.none()'';
                 predicate.__raw = ''
                   function(scope)
-                    return vim.bo.buftype == "" and not scope.body.is_incomplete
+                    if vim.bo.buftype ~= "" or scope.body.is_incomplete then return false end
+                    -- The guide is shared by all splits. Neovim reduces the wrap
+                    -- indent to keep room for text, so check every wrapped split.
+                    local col = scope.border.indent or (scope.body.indent - 1)
+                    for _, win in ipairs(vim.fn.win_findbuf(scope.buf_id)) do
+                      if vim.wo[win].wrap then
+                        local info = vim.fn.getwininfo(win)[1]
+                        if col >= info.width - info.textoff - ${toString minWrapWidth} then return false end
+                      end
+                    end
+                    return true
                   end
                 '';
               };

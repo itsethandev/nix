@@ -8,7 +8,9 @@ The editor, gutter, and home screen use the terminal's background. When the term
 
 The Home Manager module sets Neovim as the default editor with `vi` and `vim` aliases, language servers, formatting, folding, file navigation, and WhichKey hints.
 
-A single vertical guide marks the current indentation block. Buffers open with all folds expanded. Only closed folds show a chevron in the gutter. Use `za` to toggle a fold, `zM` to close all folds, `zR` to open them, and `zK` to preview a closed fold.
+A single vertical guide marks the current indentation block across wrapped lines. If a split is too narrow to fit the guide beside the text, the guide hides for that buffer.
+
+Buffers open with all folds expanded. Only closed folds show a chevron in the gutter. Use `za` to toggle a fold, `zM` to close all folds, `zR` to open them, and `zK` to preview a closed fold.
 
 Insert-mode suggestions appear after two characters and a 250 ms pause. `Ctrl-Space` and language server triggers such as `.` request suggestions immediately. Use `Ctrl-N` and `Ctrl-P` to select, `Ctrl-Y` to accept, and `Ctrl-E` to dismiss. Documentation appears after 400 ms; scroll it with `Ctrl-D` and `Ctrl-U`. `Tab` and `Shift-Tab` move between snippet placeholders.
 
