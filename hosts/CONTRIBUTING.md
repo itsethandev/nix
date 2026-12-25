@@ -1,5 +1,13 @@
 # Change a deployment
 
-Start each host in `configuration.nix`. Export at least one `flake.nixosConfigurations` or `flake.darwinConfigurations` deployment. Match `nixos` and `darwin` fragments to their respective deployment names. Each `home` fragment must belong to a deployment in the same directory.
+Start each host in `configuration.nix`. Export at least one deployment.
 
-Keep identities, access rules, destinations, hardware settings and combinations of independently selected features here. Document host-specific workflows with the host. Export no reusable features, packages, overlays or shells.
+| Deployment | Matching system fragment | Optional home fragment |
+| --- | --- | --- |
+| `flake.nixosConfigurations.turing` | `nixos.turing` | `home.turing` |
+| `flake.darwinConfigurations.newton` | `darwin.newton` | `home.newton` |
+
+- Match fragment names to deployments in the same directory.
+- Keep identities, access rules, destinations and hardware settings here.
+- Combine features here and document host-specific workflows alongside them.
+- Export no reusable features, packages, overlays or shells.

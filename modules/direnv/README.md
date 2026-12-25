@@ -1,3 +1,5 @@
 # Direnv
 
-`modules.homeManager.direnv` enables direnv with Fish integration on Linux and macOS. Enable Fish separately to use that integration; project environment approval remains a caller action.
+`modules.homeManager.direnv` enables direnv on Linux and macOS.
+
+Enable Fish separately for shell integration. Review each project's `.envrc` before running `direnv allow`.

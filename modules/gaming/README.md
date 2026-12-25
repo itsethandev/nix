@@ -1,10 +1,17 @@
 # Gaming
 
-Linux gaming modules, selected separately:
+## NixOS
 
-- `modules.nixos.gaming` enables Steam, GameMode, Gamescope, and Xbox/Switch controller support. It opens Steam Remote Play, dedicated-server, and local game-transfer firewall ports.
-- `modules.homeManager.gaming` installs Steam, Archipelago, and Barnyard, the Ultimate Chicken Horse mod manager. It enables session-wide MangoHud, initially hidden and toggled with Super+Ctrl+H. With Hyprland enabled, Super+Shift+S opens Steam. Steam uses workspace 5; recognized games and RetroArch use workspace 5 fullscreen. RetroArch rules match Wayland and X11 windows but do not install RetroArch.
+`modules.nixos.gaming` enables Steam, GameMode, Gamescope and Xbox/Switch controller support.
 
-User group membership is supplied by the caller.
+- It opens firewall ports for Remote Play, dedicated servers and local game transfers.
+- Assign user groups separately.
 
-The Home Manager module uses the NixOS Steam package when enabled, preserving its graphics libraries, runtime dependencies, and controller integration. Otherwise it installs the standard Steam package.
+## Home Manager on Linux
+
+`modules.homeManager.gaming` installs Steam, Archipelago and Barnyard, the Ultimate Chicken Horse mod manager.
+
+- When NixOS Steam is enabled, its package supplies the graphics libraries, runtime and controller integration. Otherwise you get standard Steam.
+- `Super+Ctrl+H` toggles MangoHud across the session. It starts hidden.
+- On Hyprland, `Super+Shift+S` opens Steam on workspace 5. Recognized games and RetroArch open fullscreen there.
+- RetroArch rules cover Wayland and X11. Install RetroArch separately.

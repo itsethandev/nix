@@ -2,6 +2,10 @@
 
 `modules.nixos.switch-pro-controller` enables Bluetooth by default and retries connections for trusted, bonded original Nintendo Switch Pro Controllers (`057e:2009`).
 
-Hold SYNC and select Pro Controller in Bluetooth settings. For a paired controller, press Home. The service checks the connection after pairing, trust changes, authentication failures, or timeouts. If disconnected, it tries up to twice, waiting three seconds before each attempt.
+- **Pair:** hold SYNC and select **Pro Controller** in Bluetooth settings.
+- **Reconnect:** press Home.
+- **Check retries:** run `journalctl -u switch-pro-controller`.
 
-The service leaves pairing and trust decisions to Bluetooth settings. It cannot repair a missing bond. Check `journalctl -u switch-pro-controller` for retry results.
+The service checks after pairing, trust changes, authentication failures or timeouts. If disconnected, it retries twice at most, waiting three seconds before each attempt.
+
+Use Bluetooth settings to manage pairing and trust. Retries cannot repair a missing bond.

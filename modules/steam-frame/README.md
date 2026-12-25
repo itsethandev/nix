@@ -1,7 +1,14 @@
 # Steam Frame
 
-`modules.nixos.steam-frame` configures a dedicated wireless adapter for Steam Frame. Set `steamFrame.countryCode` and `steamFrame.adapterMacAddress`.
+`modules.nixos.steam-frame` dedicates a wireless adapter to the Steam Frame connection profile. Supply your regulatory country and adapter MAC address:
 
-It enables NetworkManager with wpa_supplicant, Steam hardware support, and Steam Remote Play firewall rules. The adapter is restricted to the Steam Frame connection profile, and the regulatory country is set for the kernel and supplicant.
+```nix
+steamFrame = {
+  countryCode = "US";
+  adapterMacAddress = "02:00:00:00:00:01";
+};
+```
 
-Adapter hotplug does not restart the shared supplicant, avoiding disruption to other Wi-Fi connections.
+- NetworkManager uses wpa_supplicant. Both the kernel and supplicant use the selected country.
+- Steam hardware support and Remote Play firewall rules are enabled.
+- Hotplugging the adapter leaves the shared supplicant running to preserve other Wi-Fi connections.

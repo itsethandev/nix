@@ -1,8 +1,11 @@
 # Change a feature
 
-Start each feature in `module.nix`. Group its system and Home Manager behavior, packages and optional integrations in one directory. Reserve top-level Nix files here for shared infrastructure.
+Start each feature in `module.nix`. Reserve top-level Nix files in `modules/` for shared infrastructure.
 
-Export at least one module under `flake.modules.nixos`, `flake.modules.darwin` or `flake.modules.homeManager`. The only other allowed outputs are feature-owned `flake.overlays` and `perSystem.packages`. Never name hosts, users or machine-specific resources in a feature.
+- Keep system and Home Manager behavior, packages and optional integrations in one feature directory.
+- Export at least one module under `flake.modules.nixos`, `flake.modules.darwin` or `flake.modules.homeManager`.
+- The only other allowed outputs are feature-owned `flake.overlays` and `perSystem.packages`.
+- Never name hosts, users or machine-specific resources in a feature.
 
 ## Keep features independent
 
@@ -14,6 +17,9 @@ Export at least one module under `flake.modules.nixos`, `flake.modules.darwin` o
 
 ## Preserve the user's workflow
 
-Where possible, make selection sufficient. Leave existing behavior intact when a feature is unnecessary, unsupported or unavailable. Prefer automatic recovery and optional diagnostics. Give interactive tools discoverable controls. Follow the [system hotkeys](../docs/hotkeys.md) for desktop bindings.
+- Make selection sufficient whenever possible.
+- Preserve existing behavior when a feature is unnecessary, unsupported or unavailable.
+- Prefer automatic recovery and optional diagnostics.
+- Make interactive controls easy to find. Follow the [system hotkeys](../docs/hotkeys.md) for desktop bindings.
 
 For controller scheduling, follow the [Bluetooth gamepad safeguards and tests](bluetooth-gamepads/CONTRIBUTING.md).

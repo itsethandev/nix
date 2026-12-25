@@ -1,13 +1,29 @@
 # Bluetooth gamepad safeguards
 
-- **Leave ordinary Bluetooth in control.** Preserve pairing, authentication, power management and adapter defaults. Never require a profile, launch command or per-game setup.
-- **Observe only when controllers share an adapter.** Wait for device events between games. Use passive timing data. Leave unsupported links alone and discard input payloads.
-- **Require evidence before intervening.** A high report rate, a steady low rate or one bad sample is insufficient. Look for repeated delays on the same controller alongside a busy peer.
-- **Protect every player.** Change one link at a time. Keep a change only when another player's delays improve without a substantial regression elsewhere. Never interrupt healthy play to test whether a fix is still needed.
-- **Recover automatically.** Reassess when controllers change or performance deteriorates. On failure or shutdown, undo confirmed changes and check the result. If the link state is uncertain, stop experimenting on that adapter. Leave enough information in the journal to diagnose the failure.
+Preserve Bluetooth pairing, authentication, power management and adapter defaults. Never require a profile, launch command or per-game setup.
+
+## When to intervene
+
+- Wait for device events between games. Observe only controllers sharing an adapter.
+- Use passive timing data. Discard input payloads and leave unsupported links alone.
+- Require repeated delays on one controller alongside a busy peer. A high rate, steady low rate or single bad sample is insufficient.
+- Change one link at a time. Keep a change only if another player's delays improve without a substantial regression elsewhere.
+- Reassess when controllers change or performance deteriorates. Never interrupt healthy play to retest a fix.
+
+## Recover automatically
+
+1. On failure or shutdown, undo confirmed changes and verify the result.
+2. If the link state is uncertain, stop trials on that adapter.
+3. Record enough detail in the journal to diagnose the failure.
 
 ## Verify changes
 
-Test both action and inaction. Include a lone controller, four healthy controllers, transient gaps, persistent contention and a failed second adjustment. Run a healthy adjusted session beyond ten minutes to catch periodic interruptions.
+| Scenario | Cases to test |
+| --- | --- |
+| No intervention | One controller, four healthy controllers, transient gaps |
+| Adjustment | Persistent contention, failed second adjustment |
+| Stability | Healthy adjusted session longer than ten minutes without interruption |
+| Recovery during a trial | Disconnect, missing acknowledgement, shutdown |
+| Hardware | Bluetooth restart, suspend and resume |
 
-Exercise disconnects, missing acknowledgements and shutdown during a trial. On hardware, also check Bluetooth restarts and suspend/resume. Report simulated results separately from gameplay observations.
+Report simulated results separately from gameplay observations.

@@ -1,3 +1,9 @@
 # Color picker
 
-`modules.homeManager.color-picker` adds a launcher that picks a screen color and copies its lowercase hex value (`#rrggbb`) to the clipboard. With Hyprland, Super+Ctrl+C picks hex and Super+Ctrl+Alt+C picks RGB (`rgb(r, g, b)`). Cancelling leaves the clipboard unchanged. Requires a Linux Wayland compositor supported by Hyprpicker.
+`modules.homeManager.color-picker` requires a Linux Wayland compositor supported by Hyprpicker.
+
+| Action | Clipboard example |
+| --- | --- |
+| Launcher or Hyprland `Super+Ctrl+C` | `#ff8000` |
+| Hyprland `Super+Ctrl+Alt+C` | `rgb(255, 128, 0)` |
+| Cancel | Unchanged |

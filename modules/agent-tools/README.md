@@ -1,3 +1,5 @@
 # Agent tools
 
-`modules.homeManager.agent-tools` puts [shared CLI tools](module.nix) on the normal user `PATH` on Linux and macOS. Pi and OpenCode can use them without a development shell or launch alias. Install the agents separately.
+`modules.homeManager.agent-tools` adds [shared CLI tools](module.nix) to your `PATH` on Linux and macOS.
+
+Install Pi and OpenCode separately. Both can use the tools without a development shell or launch alias.

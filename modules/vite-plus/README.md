@@ -1,5 +1,7 @@
 # Vite Plus
 
-`modules.homeManager.vite-plus` installs `vp` and configures its Node.js and package-manager shims to prefer existing system commands. The packaged installation skips the upstream installer and shell changes.
+`modules.homeManager.vite-plus` installs `vp` on x86_64 and aarch64 Linux.
 
-Supports x86_64 and aarch64 Linux. Also exposes the `vite-plus` package and overlay.
+- Node.js and package-manager shims prefer existing system commands.
+- Nix skips the upstream installer and its shell changes.
+- The `vite-plus` package and overlay are also available separately.

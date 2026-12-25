@@ -1,7 +1,17 @@
 # Screenshots
 
-`modules.homeManager.screenshots` installs Omasnap on Linux. With Hyprland enabled and using Lua configuration, it adds the screenshot bindings listed in [system hotkeys](../../docs/hotkeys.md).
+`modules.homeManager.screenshots` installs Omasnap on Linux. The [screenshot shortcuts](../../docs/hotkeys.md#quick-actions) require Hyprland with Lua configuration.
 
-The smart picker freezes the focused monitor: drag for a region, click a window, or click empty background for the monitor. Press `E` or `A` before selecting to annotate with drawing, arrows, text, shapes, highlighting, and redaction. Window capture crops the visible screen, including overlapping windows.
+## Use the smart picker
 
-Captures copy to the clipboard and save under `~/Pictures/Screenshots`. Both shortcuts show a preview with an Edit action. Omasnap works without Omarchy and uses its default colors when no Omarchy theme exists. Noctalia is not required.
+The picker freezes the focused monitor. Press `E` or `A` before selecting to annotate or redact the capture.
+
+| Action | Capture |
+| --- | --- |
+| Drag | Selected region |
+| Click a window | Visible window area, including overlapping windows |
+| Click empty background | Entire monitor |
+
+Both shortcuts copy to the clipboard, save under `~/Pictures/Screenshots` and show a preview with **Edit**.
+
+Omarchy and Noctalia are optional. Omasnap uses default colors without an Omarchy theme.

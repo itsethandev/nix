@@ -1,6 +1,8 @@
 # Reusable modules
 
-Add this flake as an input named `ethan`. Import each module in the matching NixOS, nix-darwin or Home Manager configuration. For example, in a NixOS module with access to `inputs`:
+Add this flake as an input named `ethan`. Import each module in the matching NixOS, nix-darwin or Home Manager configuration.
+
+For example, in a NixOS module with access to `inputs`:
 
 ```nix
 {
@@ -13,7 +15,9 @@ Add this flake as an input named `ethan`. Import each module in the matching Nix
 }
 ```
 
-Home Manager modules work with standalone or integrated Home Manager. Select system and user modules separately, even when they share a name. Features supply their own packages without requiring the default overlay.
+- Home Manager modules work with standalone or integrated Home Manager.
+- Select system and user modules separately, even when they share a name.
+- Features supply their own packages. The default overlay is optional.
 
 ## Feature guides
 

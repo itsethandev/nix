@@ -1,7 +1,11 @@
 # Herdr
 
-`modules.homeManager.herdr` enables Herdr on Linux and macOS with J/K workspace navigation, terminal colors, and background notification popups off. New panes use the server's `$SHELL` unless overridden through `programs.herdr`.
+`modules.homeManager.herdr` uses terminal colors and disables background notification popups. Navigate workspaces with `J` and `K`.
 
-On Linux, a graphical-session user service maintains the server and leaves an already-running server alone. It does not require Ghostty. Select a graphical session separately for automatic startup. No startup job is added on macOS.
+- **New panes:** use the server's `$SHELL` unless you override it through `programs.herdr`.
+- **Linux:** enable a graphical session for automatic server startup. The service leaves running servers alone. Ghostty is optional.
+- **macOS:** start the server yourself.
 
-`modules.homeManager.herdr-core` installs `herdr-core` (`hc`), the separate runtime used by the Herdr mobile app over SSH. It does not share sessions with Herdr TUI.
+## Mobile access
+
+`modules.homeManager.herdr-core` installs `hc` for the mobile app over SSH. Its sessions are separate from Herdr TUI sessions.

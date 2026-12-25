@@ -1,6 +1,6 @@
 # Hotkeys
 
-This document defines the authoritative system hotkeys for Linux. Darwin configurations provide a best-effort approximation: they aim for a familiar experience when switching from Linux, rather than exact parity where a binding or behavior is unreasonably difficult to implement.
+These are the standard Linux bindings. [macOS shortcuts](../modules/window-management-macos/README.md) follow them where practical.
 
 ## How hotkeys are laid out
 
@@ -21,7 +21,9 @@ For navigation hotkeys, `Shift` moves or swaps windows rather than launching app
 
 Directional navigation uses `H`, `J`, `K`, and `L` for left, down, up, and right, respectively. Adding `Alt` targets monitors instead of windows.
 
-`Tab` cycles through existing workspaces on the focused monitor and wraps at either end. It skips workspace numbers that have not been created, but includes empty workspaces configured to persist. Numbered workspace hotkeys jump directly to workspaces 1–10; `0` selects workspace 10.
+- `Super + Tab` cycles through existing workspaces on the focused monitor, including empty persistent ones.
+- If only workspaces 1, 3 and 5 exist, the cycle is `1 → 3 → 5 → 1`.
+- Jump directly with `Super + 1–9`. Use `Super + 0` for workspace 10.
 
 ## Navigating
 

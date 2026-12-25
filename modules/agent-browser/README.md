@@ -1,9 +1,18 @@
 # Agent browser
 
-`modules.homeManager.agent-browser` installs a pinned [Browse](https://github.com/anomalyco/browse) CLI (`browse`) and enables Chromium on x86_64 and aarch64 Linux. It does not change the default browser or manage extensions, browser profiles, or pairing. Nix controls CLI updates; Browse's automatic updater is disabled.
+`modules.homeManager.agent-browser` installs [Browse](https://github.com/anomalyco/browse) and enables Chromium on x86_64 and aarch64 Linux.
 
-When OpenCode is independently enabled, it automatically connects to the `agent-browser` MCP server running `browse mcp`. This does not grant browser-access permissions.
+- Nix manages CLI updates. Browse's automatic updater is disabled.
+- You control the default browser, profiles, extensions and pairing.
+- If enabled, OpenCode connects to `browse mcp` automatically. Browser access still requires permission.
 
-After activation, install the Browse extension from the Chrome Web Store in Chromium. Run `browse pair`, open the extension's options, and enter the code under **Pair with a code**. Keep the selected browser open when using the MCP server. Do not run `browse install`; the module already manages the package and OpenCode configuration.
+## Pair Chromium after activation
+
+1. Install the Browse extension from the Chrome Web Store.
+2. Run `browse pair`.
+3. Open the extension's options and enter the code under **Pair with a code**.
+4. Keep Chromium open while using the MCP server.
+
+Skip `browse install`. Nix already manages the package and OpenCode configuration.
 
 The CLI is also available as `packages.<system>.agent-browser` on supported Linux systems.

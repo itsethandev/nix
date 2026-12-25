@@ -1,16 +1,31 @@
 # Turing
 
-`nixosConfigurations.turing` targets an x86_64 Linux desktop. Before reusing it, review the filesystem UUIDs, fixed dual-monitor layout, Steam Frame adapter and authorized keys. Every `.pub` file in [static/ssh](../../static/ssh/) grants SSH access to `ethan`.
+`nixosConfigurations.turing` targets an x86_64 Linux desktop.
+
+Before reusing this configuration:
+
+- Check the filesystem UUIDs, fixed dual-monitor layout and Steam Frame adapter.
+- Review [static/ssh](../../static/ssh/). Every `.pub` file there authorizes SSH access to `ethan`.
 
 ## Access and backups
 
 - Hyprland logs in automatically. Wheel members have passwordless sudo. Unlock the password-protected GNOME keyring on first use.
-- Fish is the login shell, including over SSH. SSH and Samba have Tailscale interface rules. Provision [Samba credentials](../../modules/file-sharing/README.md) separately. LocalSend and Steam also open firewall ports.
+- Fish is the login shell, including over SSH.
+- SSH and Samba have Tailscale interface rules. LocalSend and Steam also open firewall ports.
+- Provision [Samba credentials](../../modules/file-sharing/README.md) separately.
 - Restic backs up Documents, screenshots and RetroArch saves and states to R2. Supply `/etc/restic/r2.env` and `/etc/restic/password`.
 
 ## Tailnet services
 
-[Tailscale Serve](../../modules/tailscale/README.md) replaces all existing Serve and Funnel settings. At `turing.tailnet.ethanbrady.xyz`, HTTPS port 443 serves [Ovis](../../modules/ovis/README.md) on local port 7317. Ports 8443 and 8444 serve local HTTP development servers on 3000 and 5173, leaving those local ports free for wildcard binds.
+[Tailscale Serve](../../modules/tailscale/README.md) replaces all existing Serve and Funnel settings on `turing.tailnet.ethanbrady.xyz`.
+
+| HTTPS port | Local HTTP destination |
+| --- | --- |
+| 443 | [Ovis](../../modules/ovis/README.md) on port 7317 |
+| 8443 | Development server on port 3000 |
+| 8444 | Development server on port 5173 |
+
+Separate HTTPS ports let development servers bind to all interfaces on their usual ports.
 
 ## Dictate during calls
 
