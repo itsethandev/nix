@@ -14,8 +14,6 @@ Store lower-level modules as typed option values. Paths group related behavior; 
 
 Use lowercase kebab-case for configuration paths, lower camelCase for options and Alejandra for Nix. Explain non-obvious constraints in comments. Simplify within scope. Introduce abstractions only to coordinate related behavior or hide a meaningful decision.
 
-Reusable agent skills live in [ItsSkills](https://github.com/ItsEthanDev/its-skills). This repository pins the source and configures discovery.
-
 ## Maintain the documentation tree
 
 Give each rule or procedure one home. Guidance applies throughout its directory tree. Add a file only for local information, an explicit exception or useful navigation. Skip facts a reader can easily find in the module. Update affected guidance with the behavior.
