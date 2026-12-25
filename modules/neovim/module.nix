@@ -188,6 +188,47 @@
           update_highlight("FloatBorder", { fg = muted.fg, bg = panel.bg })
           update_highlight("FloatTitle", { fg = panel.fg, bg = panel.bg, bold = true })
 
+          -- Neovim's initial OSC 11 query runs before user config and only sets 'background'.
+          vim.api.nvim_create_autocmd("VimEnter", {
+            once = true,
+            callback = function() vim.api.nvim_ui_send("\027]11;?\007") end,
+          })
+          vim.api.nvim_create_autocmd("TermResponse", {
+            callback = function(event)
+              local r, g, b = event.data.sequence:match("^\027%]11;rgba?:(%x+)/(%x+)/(%x+)")
+              if not r or #r > 4 or #g > 4 or #b > 4 then return end
+
+              local function channel(hex)
+                return tonumber(hex, 16) / (16 ^ #hex - 1)
+              end
+              r, g, b = channel(r), channel(g), channel(b)
+              -- Keep the dark theme's panels readable on light terminals.
+              if 0.299 * r + 0.587 * g + 0.114 * b >= 0.5 then return end
+
+              local function tint(amount)
+                local function mix(value)
+                  return math.floor((value + (1 - value) * amount) * 255 + 0.5)
+                end
+                return string.format("#%02x%02x%02x", mix(r), mix(g), mix(b))
+              end
+
+              local cursor, surface, selection = tint(0.04), tint(0.05), tint(0.12)
+              for _, name in ipairs({ "CursorLine", "CursorLineNr", "CursorLineFold", "CursorLineSign" }) do
+                update_highlight(name, { bg = cursor })
+              end
+              for _, name in ipairs({
+                "NormalFloat", "FloatTitle", "StatusLineNC", "Pmenu", "WhichKeySeparator",
+                "DiagnosticFloatingError", "DiagnosticFloatingWarn", "DiagnosticFloatingInfo",
+                "DiagnosticFloatingHint", "DiagnosticFloatingOk",
+              }) do
+                update_highlight(name, { bg = surface })
+              end
+              update_highlight("FloatBorder", { fg = tint(0.25), bg = surface })
+              update_highlight("Visual", { bg = selection })
+              update_highlight("PmenuSel", { bg = selection, reverse = false })
+            end,
+          })
+
           local yellow = "${yellow}"
           for _, group in ipairs({ "DiagnosticWarn", "DiagnosticFloatingWarn" }) do
             update_highlight(group, { fg = yellow, ctermfg = 11 })

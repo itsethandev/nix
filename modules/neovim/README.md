@@ -4,7 +4,7 @@ Launch `nvim` without a file for the home screen. Use `f` to find files, `/` to 
 
 Commands (`:`) and searches (`/`, `?`) open in a floating bar. Use `Tab` to cycle through command suggestions.
 
-The editor, gutter, and home screen use the terminal's background. Popups, the statusline, and the cursor line keep their theme colors.
+The editor, gutter, and home screen use the terminal's background. When the terminal reports a dark background via OSC 11, Neovim adjusts popups, borders, the statusline, the cursor line, and selections to match. Otherwise it keeps the theme colors.
 
 The Home Manager module sets Neovim as the default editor with `vi` and `vim` aliases, language servers, formatting, folding, file navigation, and WhichKey hints.
 
