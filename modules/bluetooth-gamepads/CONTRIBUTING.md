@@ -1,8 +1,4 @@
-# Bluetooth gamepads: invisible design
-
-Players pair their controllers as usual and start playing. Enabling the module should be the only extra step. Keep diagnostics optional. A player with a healthy connection should have no reason to notice the service.
-
-## Design contract
+# Bluetooth gamepad safeguards
 
 - **Leave ordinary Bluetooth in control.** Preserve pairing, authentication, power management and adapter defaults. Never require a profile, launch command or per-game setup.
 - **Observe only when controllers share an adapter.** Wait for device events between games. Use passive timing data. Leave unsupported links alone and discard input payloads.

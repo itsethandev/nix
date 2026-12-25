@@ -1,9 +1,5 @@
 # Newton
 
-`darwinConfigurations.newton` configures an aarch64 Mac with integrated Home Manager for `ethan` at `/Users/ethan`.
+`darwinConfigurations.newton` targets Apple Silicon and the existing `ethan` account at `/Users/ethan`. Install Homebrew before deploying so it can install Ghostty.
 
-Enables AeroSpace tiling, Ghostty through Homebrew, Fish and Herdr, Git, Neovim, AI development tools, and an Everforest Stylix theme. Herdr opens new panes in Fish. Applies macOS desktop preferences and enables Touch ID and Apple Watch authentication for sudo.
-
-Installs [shared agent CLI tools](../../modules/agent-tools) into the user environment for Pi and OpenCode.
-
-Requires an existing Homebrew installation.
+AeroSpace handles [window management](../../modules/window-management-macos/README.md). Herdr opens panes in Fish. Touch ID and Apple Watch can authorize `sudo`.

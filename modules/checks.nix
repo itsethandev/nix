@@ -158,11 +158,11 @@
     (map (path: lib.removeSuffix ".nix" (label path)) nixFiles ++ map label (features ++ hosts ++ shells)));
   checkLayout = all (
     map (path:
-      require (builtins.pathExists (path + "/module.nix") && builtins.pathExists (path + "/README.md"))
-      "${label path} needs module.nix and README.md") (features ++ shells)
+      require (builtins.pathExists (path + "/module.nix"))
+      "${label path} needs module.nix") (features ++ shells)
     ++ map (path:
-      require (builtins.pathExists (path + "/configuration.nix") && builtins.pathExists (path + "/README.md"))
-      "${label path} needs configuration.nix and README.md")
+      require (builtins.pathExists (path + "/configuration.nix"))
+      "${label path} needs configuration.nix")
     hosts
     ++ map (name:
       require (builtins.match "[a-z0-9]+(-[a-z0-9]+)*" name != null)
@@ -173,6 +173,34 @@
       "${label path} is not automatically imported")
     nixFiles
   );
+  siblings = {
+    "AGENTS.md" = ["README.md" "CONTRIBUTING.md"];
+    "README.md" = ["CONTRIBUTING.md"];
+    "CONTRIBUTING.md" = [];
+  };
+  documents =
+    builtins.filter (path: builtins.hasAttr (baseNameOf path) siblings)
+    (lib.filesystem.listFilesRecursive root);
+  checkDocument = path: let
+    name = baseNameOf path;
+    directory = dirOf path;
+    linked = source: target: let
+      relative = lib.removePrefix "${toString (dirOf source)}/" (toString target);
+    in
+      require (lib.hasInfix "](${relative})" (builtins.readFile source))
+      "${label source} must link to ${relative}";
+    checkParent = dir: let
+      parent = dir + "/${name}";
+    in
+      if builtins.pathExists parent
+      then linked parent path
+      else if dir == root
+      then throw "Architecture check: ${label path} needs a root ${name}"
+      else checkParent (dirOf dir);
+    peers = map (file: directory + "/${file}") siblings.${name};
+  in
+    (directory == root || checkParent (dirOf directory))
+    && lib.all (linked path) (builtins.filter builtins.pathExists peers);
   formattingSource = lib.fileset.toSource {
     inherit root;
     fileset = lib.fileset.unions nixFiles;
@@ -190,6 +218,7 @@ in {
       architecture-hosts = check "architecture-hosts" (lib.all checkHost hosts);
       architecture-shells = check "architecture-shells" (lib.all checkShell shells);
       architecture-layout = check "architecture-layout" checkLayout;
+      documentation = check "documentation" (lib.all checkDocument documents);
       formatting = pkgs.runCommand "nix-formatting" {nativeBuildInputs = [pkgs.alejandra];} ''
         alejandra --check ${formattingSource}
         touch "$out"

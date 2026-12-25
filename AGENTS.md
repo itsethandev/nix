@@ -1,17 +1,5 @@
-# Agent instructions
+# AGENTS
 
-Read [STANDARDS.md](STANDARDS.md) before structuring, maintaining, or editing the project. Read [README.md](README.md) for repository structure and deployment commands.
-
-## Configuration changes
-
-- Read relevant Nix before editing.
-- Keep the existing input pins unless an update is requested.
-- This repository has no maintained specs. Do not add them without a request.
-
-## Verification
-
-For refactors, capture a baseline first and compare system and Home Manager derivations, generated files, and activation behavior as needed. Keep temporary verification artifacts outside the repository. Never activate a system or push without an explicit request.
-
-## Reusable skills
-
-Reusable skill implementations belong in [ItsSkills](https://github.com/ItsEthanDev/its-skills). This repository owns the locked source input and discovery configuration, not those implementations.
+- Before editing or reviewing, read [CONTRIBUTING.md](CONTRIBUTING.md) and follow its links for each affected directory. See [README.md](README.md) for usage and deployment.
+- Never activate a system, push or add specs without an explicit request.
+- [Global agent instructions](static/ai/AGENTS.md) are deployed to Pi and OpenCode. Changes there affect every project.
