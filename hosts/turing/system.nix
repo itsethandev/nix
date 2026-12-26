@@ -127,7 +127,6 @@
       browser
       bun
       claude-desktop
-      coding-tools
       color-picker
       cursor-zoom
       desktop
@@ -145,7 +144,6 @@
       javascript-toolchain
       music
       neovim
-      obsidian
       opencode
       ovis
       password-manager
@@ -160,11 +158,13 @@
     ];
     home = {
       packages = with pkgs; [
+        codex
         cogfly
         dolphin-emu
         gcc
         inputs.helium.packages.${stdenv.hostPlatform.system}.helium
         javaPackages.compiler.temurin-bin.jre-25
+        obsidian
         pkg-config
         playwright-test
       ];

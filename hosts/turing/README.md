@@ -13,6 +13,7 @@ Before reusing this configuration:
 - Fish is the login shell, including over SSH.
 - SSH and Samba have Tailscale interface rules. LocalSend and Steam also open firewall ports.
 - Provision [Samba credentials](../../features/file-sharing/README.md) separately.
+- Sign in to Codex separately. Obsidian vaults and settings remain user-managed.
 - Restic backs up Documents, screenshots and RetroArch saves and states to R2. Supply `/etc/restic/r2.env` and `/etc/restic/password`.
 
 ## Tailnet services

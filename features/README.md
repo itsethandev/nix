@@ -28,7 +28,6 @@ For example, in a NixOS module with access to `inputs`:
 - **Games:** [Steam](gaming/README.md), [Steam Frame](steam-frame/README.md), [RetroArch](retroarch/README.md), [Bluetooth gamepads](bluetooth-gamepads/README.md), [Switch Pro Controller](switch-pro-controller/README.md)
 - **Terminal:** [Fish](terminal/README.md), [Ghostty](ghostty/README.md), [Herdr](herdr/README.md), [Ovis](ovis/README.md)
 - **Development:** [Git](git/README.md), [diff review](diff-review/README.md), [Neovim](neovim/README.md), [direnv](direnv/README.md), [Bun](bun/README.md), [Rust](rust-toolchain/README.md), [Vite Plus](vite-plus/README.md)
-- **Agents:** [shared tools](agent-tools/README.md), [browser pairing](agent-browser/README.md), [Claude Desktop](claude-desktop/README.md), [Codex](coding-tools/README.md), [OpenCode](opencode/README.md), [Pi](pi/README.md)
-- **Notes:** [Obsidian](obsidian/README.md)
+- **Agents:** [shared tools](agent-tools/README.md), [browser pairing](agent-browser/README.md), [Claude Desktop](claude-desktop/README.md), [OpenCode](opencode/README.md), [Pi](pi/README.md)
 
 Find a feature by its export name: `modules.darwin.appearance` lives in [appearance.nix](appearance.nix). To add or change a feature, read [CONTRIBUTING.md](CONTRIBUTING.md).
