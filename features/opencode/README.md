@@ -5,7 +5,8 @@
 `modules.homeManager.opencode` installs the CLI and desktop app on Linux and macOS with [global instructions](../../static/ai/AGENTS.md), ItsSkills and mobile notifications.
 
 - By default, agents can search and fetch web pages without prompts. The question tool is disabled.
-- The CLI integrates with Herdr and Stylix when enabled.
+- The CLI uses the Stylix theme when enabled.
+- For Herdr session tracking, run `herdr integration install opencode` after activation. Herdr installs the plugins and updates the writable CLI config.
 - With Hyprland and Ghostty enabled, `Super+Shift+A` opens OpenCode in a plain Ghostty terminal.
 - The package override is available as `overlays.opencode`.
 

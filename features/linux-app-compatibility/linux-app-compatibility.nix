@@ -9,6 +9,7 @@
     xdg.portal = {
       enable = true;
       extraPortals = lib.mkIf (!config.programs.hyprland.enable) [pkgs.xdg-desktop-portal-gtk];
+      config.common.default = lib.mkIf (!config.programs.hyprland.enable) (lib.mkDefault "gtk");
     };
     programs.nix-ld = {
       enable = true;

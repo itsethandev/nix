@@ -11,7 +11,6 @@
   in {
     home.packages = [pkgs.hunk] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [pkgs.tuicr];
     xdg.configFile."hunk/config.toml" = {
-      force = true;
       text =
         lib.optionalString hasStylix ''
           theme = "custom"

@@ -77,9 +77,6 @@ in {
         prompt.image_preview = lib.mkDefault true;
         prompt.paste = lib.mkDefault "full";
         session.image_preview = lib.mkDefault true;
-        plugins = lib.mkIf config.programs.herdr.enable [
-          "${config.xdg.configHome}/opencode/herdr-opencode"
-        ];
         theme.name = lib.mkIf (options ? stylix.enable && config.stylix.enable) (lib.mkDefault "stylix");
       };
       context = ../../static/ai/AGENTS.md;

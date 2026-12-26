@@ -14,7 +14,7 @@
     config = {
       services.samba = {
         enable = true;
-        openFirewall = false;
+        openFirewall = lib.mkDefault false;
         nmbd.enable = false;
         winbindd.enable = false;
 
@@ -29,9 +29,11 @@
         };
       };
 
-      systemd.tmpfiles.rules = [
-        "d ${directory} 0750 ${primaryUser} users -"
-      ];
+      systemd.tmpfiles.settings.samba-public.${directory}.d = {
+        mode = "0750";
+        user = primaryUser;
+        group = "users";
+      };
     };
   };
 }
