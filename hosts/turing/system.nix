@@ -83,7 +83,7 @@
       remotePlay.openFirewall = true;
     };
     networking.firewall.interfaces.tailscale0 = {
-      allowedTCPPorts = [22 3000 5173 5520 6419 8521 25565 38281 445];
+      allowedTCPPorts = [22 3000 5173 5520 6419 8521 19988 25565 38281 445];
       allowedUDPPorts = [22 3000 5173 5520 6419 25565 38281];
     };
     services.gnome.gnome-keyring.enable = true;
