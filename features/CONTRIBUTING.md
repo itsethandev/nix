@@ -25,13 +25,20 @@ For example, [audio](desktop/audio.nix) and the [greeter](desktop/greeter.nix) b
 
 | Relationship | Responsibility |
 | --- | --- |
-| Implementation dependency | Supply it directly, even without the default overlay. |
+| Implementation dependency | Supply it directly from the caller's package set or the feature's package sources. |
 | Required capability | Check its public interface and explain missing prerequisites. For example, Ovis requires an enabled Herdr with a package. |
 | Optional integration | Extend the owning feature automatically when both capabilities are selected. For example, Ghostty adds a Herdr launcher when Herdr is enabled. |
 
 - Capture shared inputs in flake-parts instead of passing them through `specialArgs`.
 - Let callers select other features independently. Never import them to satisfy a dependency.
 - Keep each integration with the feature it extends. Document prerequisites and integrations.
+
+## Package software
+
+- Keep custom packages with their consumer. Reconsider ownership when independent consumers need the same package.
+- Put conventional package functions in `*.pkg.nix` files. Load them with `pkgs.callPackage ./omasnap.pkg.nix {}`.
+- Export independently useful tools under their software names, such as `packages.omasnap` in `perSystem`. Keep internal helpers private.
+- Use an overlay only when the package set itself needs to change. Consumers opt in explicitly. Never compose all overlays automatically.
 
 ## Stay invisible by design
 

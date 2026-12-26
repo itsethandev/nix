@@ -61,7 +61,6 @@
     networking.hostName = "turing";
     nixpkgs = {
       config.allowUnfree = true;
-      overlays = [config.flake.overlays.default];
     };
     fileSharing.user = "ethan";
     steamFrame = {

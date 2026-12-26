@@ -32,7 +32,6 @@
     nixpkgs = {
       config.allowUnfree = true;
       hostPlatform = "aarch64-darwin";
-      overlays = [config.flake.overlays.default];
     };
 
     security.pam.services.sudo_local = {

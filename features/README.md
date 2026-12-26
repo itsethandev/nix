@@ -17,7 +17,7 @@ For example, in a NixOS module with access to `inputs`:
 
 - Home Manager modules work with standalone or integrated Home Manager.
 - Select system and user modules separately, even when they share a name.
-- Features supply their own packages. The default overlay is optional.
+- Features supply their own packages. Importing a feature requires no global overlay.
 
 ## Feature guides
 

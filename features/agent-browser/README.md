@@ -15,4 +15,4 @@
 
 Skip `browse install`. Nix already manages the package and OpenCode configuration.
 
-The CLI is also available as `packages.<system>.agent-browser` on supported Linux systems.
+Run the CLI separately with `nix run .#browse` on supported Linux systems.
