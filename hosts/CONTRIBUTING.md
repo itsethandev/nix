@@ -14,7 +14,7 @@ Export one deployment per host.
 
 Import system modules into NixOS or nix-darwin. Import Home Manager modules separately for the users who need them.
 
-For example, [Turing](turing/system.nix) makes two decisions about recording:
+For example, Turing selects recording in both its [system](turing/system.nix) and [home](turing/home.nix) modules:
 
 | Import | Effect |
 | --- | --- |

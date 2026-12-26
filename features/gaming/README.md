@@ -4,7 +4,7 @@
 
 `modules.nixos.gaming` enables Steam, GameMode, Gamescope and Xbox/Switch controller support.
 
-- It opens firewall ports for Remote Play, dedicated servers and local game transfers.
+- Choose firewall openings on the host with `programs.steam.{remotePlay,dedicatedServer,localNetworkGameTransfers}.openFirewall`.
 - Assign user groups separately.
 
 ## Home Manager on Linux

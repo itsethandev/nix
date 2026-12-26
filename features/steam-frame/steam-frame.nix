@@ -51,10 +51,7 @@
         };
         wireless.extraConfig = "country=${countryCode}";
       };
-      programs.steam = {
-        enable = lib.mkDefault true;
-        remotePlay.openFirewall = lib.mkDefault true;
-      };
+      programs.steam.enable = lib.mkDefault true;
     };
   };
 }

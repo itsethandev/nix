@@ -18,6 +18,7 @@ For example, [audio](desktop/audio.nix) and the [greeter](desktop/greeter.nix) b
 ## Keep the interface small
 
 - Registration must leave deployments unchanged. Make importing the module sufficient whenever possible. Avoid extra enable switches.
+- Leave firewall openings to the host. Use `lib.mkDefault false` when upstream opens ports by default.
 - Choose opinionated defaults. Let callers override preferences through upstream options. Add an option only for a caller decision those interfaces cannot express.
 - Validate requirements explicitly. Report incompatible settings instead of relying on import order or forcing a winner.
 

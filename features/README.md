@@ -21,8 +21,8 @@ For example, in a NixOS module with access to `inputs`:
 
 ## Feature guides
 
-- **System:** [Nix](nix/README.md), [backups](backups/README.md), [containers](containers/README.md), [Linux application compatibility](linux-app-compatibility/README.md)
-- **Access:** [SSH](ssh/README.md), [Tailscale](tailscale/README.md), [file sharing](file-sharing/README.md), [LocalSend](localsend/README.md), [1Password](password-manager/README.md)
+- **System:** [Nix](nix/README.md), [backups](backups/README.md), [Linux application compatibility](linux-app-compatibility/README.md)
+- **Access:** [SSH](ssh/README.md), [Tailscale](tailscale/README.md), [file sharing](file-sharing/README.md), [1Password](password-manager/README.md)
 - **Desktop:** [Linux desktop](desktop/README.md), [macOS windows](window-management/README.md), [browser](browser/README.md), [color picker](color-picker/README.md), [cursor zoom](cursor-zoom/README.md)
 - **Media:** [dictation](dictation/README.md), [Discord](discord/README.md), [music](music/README.md), [recording](recording/README.md), [screenshots](screenshots/README.md)
 - **Games:** [Steam](gaming/README.md), [Steam Frame](steam-frame/README.md), [RetroArch](retroarch/README.md), [Bluetooth gamepads](bluetooth-gamepads/README.md), [Switch Pro Controller](switch-pro-controller/README.md)

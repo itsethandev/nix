@@ -10,5 +10,5 @@ steamFrame = {
 ```
 
 - NetworkManager uses wpa_supplicant. Both the kernel and supplicant use the selected country.
-- Steam hardware support and Remote Play firewall rules are enabled.
+- Steam hardware support is enabled. Set `programs.steam.remotePlay.openFirewall = true;` on the host to allow Remote Play.
 - Hotplugging the adapter leaves the shared supplicant running to preserve other Wi-Fi connections.
