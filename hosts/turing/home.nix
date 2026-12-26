@@ -45,7 +45,16 @@
     ];
     home = {
       packages = with pkgs; [
-        claude-code
+        # Opus 5.6 requires Claude Code 2.1.354 or newer.
+        (claude-code.override (lib.optionalAttrs (lib.versionOlder claude-code.version "2.1.358") {
+          manifest = {
+            version = "2.1.358";
+            platforms.linux-x64 = {
+              binary = "claude.zst";
+              checksum = "b6c7bb2d1f4e027908d26d995486368c4e28b394a9f2534d3dadfbc1660b3612";
+            };
+          };
+        }))
         codex
         cogfly
         dolphin-emu
