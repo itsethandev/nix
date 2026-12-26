@@ -1,4 +1,8 @@
-{lib, ...}: {
+{
+  hyprland,
+  lib,
+  ...
+}: {
   perSystem = {
     pkgs,
     system,
@@ -17,19 +21,11 @@
     omasnap = pkgs.callPackage ./omasnap.pkg.nix {};
   in {
     home.packages = [omasnap];
-    wayland.windowManager.hyprland.settings = lib.mkIf config.wayland.windowManager.hyprland.enable {
-      bind = lib.mkAfter (map (binding: {
-          _args = [binding.chord (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} "${lib.getExe omasnap}${binding.arguments}"})")];
-        }) [
-          {
-            chord = "SUPER + CTRL + P";
-            arguments = " --capture-fullscreen";
-          }
-          {
-            chord = "SUPER + CTRL + ALT + P";
-            arguments = "";
-          }
-        ]);
+    wayland.windowManager.hyprland.settings = lib.mkIf (hyprland.isLua config) {
+      bind = lib.mkAfter [
+        (hyprland.exec "SUPER + CTRL + P" "${lib.getExe omasnap} --capture-fullscreen")
+        (hyprland.exec "SUPER + CTRL + ALT + P" (lib.getExe omasnap))
+      ];
       layer_rule = lib.mkAfter [
         {
           name = "omasnap";

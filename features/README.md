@@ -18,6 +18,7 @@ For example, in a NixOS module with access to `inputs`:
 - Home Manager modules work with standalone or integrated Home Manager.
 - Select system and user modules separately, even when they share a name.
 - Features supply their own packages. Importing a feature requires no global overlay.
+- Optional Hyprland shortcuts and window rules require `wayland.windowManager.hyprland.configType = "lua";`. The desktop sets this by default. Other features leave legacy configurations alone.
 
 ## Feature guides
 

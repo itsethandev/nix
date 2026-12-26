@@ -1,13 +1,11 @@
-{
+{hyprland, ...}: {
   flake.modules.homeManager.desktop = {
     config,
     lib,
     ...
   }: let
     noctalia = config.programs.noctalia.package;
-    exec = chord: command: {
-      _args = [chord (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} "${lib.getExe noctalia} msg ${command}"})")];
-    };
+    exec = chord: command: hyprland.exec chord "${lib.getExe noctalia} msg ${command}";
   in {
     programs.noctalia = {
       enable = lib.mkDefault true;

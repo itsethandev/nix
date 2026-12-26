@@ -1,17 +1,15 @@
-{inputs, ...}: {
+{
+  hyprland,
+  inputs,
+  ...
+}: {
   flake.modules.homeManager.dictation = {
     config,
     lib,
     ...
   }: let
     hex = lib.getExe config.programs.hex.package;
-    bind = chord: command: flags: {
-      _args = [
-        chord
-        (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} "${hex} ${command}"})")
-        flags
-      ];
-    };
+    bind = chord: command: flags: hyprland.execWith flags chord "${hex} ${command}";
   in {
     imports = [inputs.hex.homeManagerModules.hex];
 
@@ -30,15 +28,12 @@
       };
     };
 
-    wayland.windowManager.hyprland = lib.mkIf config.wayland.windowManager.hyprland.enable {
-      configType = lib.mkDefault "lua";
-      settings.bind = lib.mkOrder 1100 [
-        (bind "SUPER + CTRL + D" "dictation start" {})
-        (bind "SUPER + CTRL + ALT + D" "dictation toggle" {})
-        (bind "SUPER + CTRL + D" "dictation stop" {release = true;})
-        (bind "SUPER + CTRL + R" "annotate toggle" {})
-        (bind "SUPER + CTRL + ALT + R" "annotate draw" {})
-      ];
-    };
+    wayland.windowManager.hyprland.settings.bind = lib.mkIf (hyprland.isLua config) (lib.mkOrder 1100 [
+      (bind "SUPER + CTRL + D" "dictation start" {})
+      (bind "SUPER + CTRL + ALT + D" "dictation toggle" {})
+      (bind "SUPER + CTRL + D" "dictation stop" {release = true;})
+      (bind "SUPER + CTRL + R" "annotate toggle" {})
+      (bind "SUPER + CTRL + ALT + R" "annotate draw" {})
+    ]);
   };
 }

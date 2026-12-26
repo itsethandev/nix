@@ -1,4 +1,4 @@
-{
+{hyprland, ...}: {
   flake.modules.nixos.recording.programs.obs-studio = {
     enable = true;
     enableVirtualCamera = true;
@@ -8,7 +8,7 @@
     lib,
     ...
   }: {
-    wayland.windowManager.hyprland.settings.window_rule = lib.mkIf config.wayland.windowManager.hyprland.enable (lib.mkOrder 1503 [
+    wayland.windowManager.hyprland.settings.window_rule = lib.mkIf (hyprland.isLua config) (lib.mkOrder 1503 [
       {
         name = "obs-projector";
         match.initial_title = "^Projector.*$";
@@ -16,7 +16,7 @@
         fullscreen = true;
       }
     ]);
-    xdg.desktopEntries.toggle-projector = lib.mkIf config.wayland.windowManager.hyprland.enable {
+    xdg.desktopEntries.toggle-projector = lib.mkIf (hyprland.isLua config) {
       name = "Show or Hide Projector";
       comment = "Toggle the projector special workspace";
       exec = "${lib.getExe' config.wayland.windowManager.hyprland.package "hyprctl"} dispatch \"hl.dsp.workspace.toggle_special('presentation')\"";

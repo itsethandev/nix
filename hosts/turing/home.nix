@@ -1,4 +1,5 @@
 {
+  hyprland,
   config,
   inputs,
   ...
@@ -65,15 +66,9 @@
       chord = "SUPER + CTRL + ALT + SHIFT + code:191";
       hex = lib.getExe home.config.programs.hex.package;
     in [
-      {
-        _args = [
-          chord
-          (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} "${hex} dictation stop"})")
-          {release = true;}
-        ];
-      }
-      {_args = [chord (lib.generators.mkLuaInline "hl.dsp.global(\"discord:discord-push-to-mute\")")];}
-      {_args = [chord (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} "${hex} dictation start"})")];}
+      (hyprland.execWith {release = true;} chord "${hex} dictation stop")
+      (hyprland.bind chord ''hl.dsp.global("discord:discord-push-to-mute")'')
+      (hyprland.exec chord "${hex} dictation start")
     ];
     stylix.targets.rofi.enable = false;
     programs.git.settings.user = {

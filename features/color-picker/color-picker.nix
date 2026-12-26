@@ -1,4 +1,4 @@
-{
+{hyprland, ...}: {
   flake.modules.homeManager.color-picker = {
     config,
     lib,
@@ -27,9 +27,9 @@
       categories = ["Utility"];
       settings.Keywords = "color;picker;eyedropper;clipboard;";
     };
-    wayland.windowManager.hyprland.settings.bind = lib.mkIf config.wayland.windowManager.hyprland.enable (lib.mkAfter [
-      {_args = ["SUPER + CTRL + C" (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} (lib.getExe (pickColor "hex"))})")];}
-      {_args = ["SUPER + CTRL + ALT + C" (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} (lib.getExe (pickColor "rgb"))})")];}
+    wayland.windowManager.hyprland.settings.bind = lib.mkIf (hyprland.isLua config) (lib.mkAfter [
+      (hyprland.exec "SUPER + CTRL + C" (lib.getExe (pickColor "hex")))
+      (hyprland.exec "SUPER + CTRL + ALT + C" (lib.getExe (pickColor "rgb")))
     ]);
   };
 }

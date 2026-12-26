@@ -1,13 +1,11 @@
-{
+{hyprland, ...}: {
   flake.modules.homeManager.opencode = {
     config,
     lib,
     ...
   }: {
-    wayland.windowManager.hyprland.settings.bind = lib.mkIf (config.wayland.windowManager.hyprland.enable && config.programs.ghostty.enable) (lib.mkAfter [
-      {
-        _args = ["SUPER + SHIFT + A" (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} (lib.escapeShellArgs [(lib.getExe config.programs.ghostty.package) "-e" (lib.getExe config.programs.opencode.package)])})")];
-      }
-    ]);
+    wayland.windowManager.hyprland.settings.bind =
+      lib.mkIf (config.programs.opencode.enable && config.programs.opencode.package != null)
+      (hyprland.inGhostty config "SUPER + SHIFT + A" (lib.getExe config.programs.opencode.package));
   };
 }

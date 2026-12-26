@@ -2,6 +2,7 @@
   config,
   configurationTree,
   inputs,
+  hyprland,
   lib,
   roots,
   withSystem,
@@ -72,7 +73,7 @@
       (lib.evalModules {
         class = "flake";
         specialArgs = {
-          inherit inputs withSystem;
+          inherit inputs withSystem hyprland;
           self = inputs.self;
         };
         modules = [
@@ -204,6 +205,34 @@
     inherit root;
     fileset = lib.fileset.unions nixFiles;
   };
+  checkHyprland = pkgs: let
+    legacyBind = "SUPER, F2, exec, example";
+    render = configType: let
+      home = inputs.home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        modules = [
+          {wayland.windowManager.hyprland.settings.bind = lib.mkIf (configType == "hyprlang") [legacyBind];}
+          ({config, ...}: {
+            home = {
+              username = "tester";
+              homeDirectory = "/home/tester";
+              stateVersion = "25.11";
+            };
+            programs.ghostty.enable = true;
+            wayland.windowManager.hyprland = {
+              inherit configType;
+              enable = true;
+              systemd.enable = false;
+              settings.bind = hyprland.inGhostty config "SUPER + F1" "example";
+            };
+          })
+        ];
+      };
+    in
+      home.config;
+  in
+    require ((render "hyprlang").wayland.windowManager.hyprland.settings.bind == [legacyBind]) "Lua launcher changed legacy Hyprland bindings"
+    && require (lib.hasInfix ''hl.bind("SUPER + F1"'' (render "lua").xdg.configFile."hypr/hyprland.lua".text) "Missing Hyprland Lua launcher";
 in {
   perSystem = {pkgs, ...}: let
     check = name: result:
@@ -212,16 +241,20 @@ in {
           touch "$out"
         '';
   in {
-    checks = {
-      architecture-features = check "architecture-features" (lib.all checkFeature features);
-      architecture-hosts = check "architecture-hosts" (lib.all checkHost hosts);
-      architecture-shells = check "architecture-shells" (lib.all checkShell shells);
-      architecture-layout = check "architecture-layout" checkLayout;
-      documentation = check "documentation" (lib.all checkDocument documents);
-      formatting = pkgs.runCommand "nix-formatting" {nativeBuildInputs = [pkgs.alejandra];} ''
-        alejandra --check ${formattingSource}
-        touch "$out"
-      '';
-    };
+    checks =
+      {
+        architecture-features = check "architecture-features" (lib.all checkFeature features);
+        architecture-hosts = check "architecture-hosts" (lib.all checkHost hosts);
+        architecture-shells = check "architecture-shells" (lib.all checkShell shells);
+        architecture-layout = check "architecture-layout" checkLayout;
+        documentation = check "documentation" (lib.all checkDocument documents);
+        formatting = pkgs.runCommand "nix-formatting" {nativeBuildInputs = [pkgs.alejandra];} ''
+          alejandra --check ${formattingSource}
+          touch "$out"
+        '';
+      }
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        hyprland-launcher = check "hyprland-launcher" (checkHyprland pkgs);
+      };
   };
 }

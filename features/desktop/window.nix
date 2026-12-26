@@ -1,13 +1,11 @@
-{
+{hyprland, ...}: {
   flake.modules.homeManager.desktop = {
+    config,
     lib,
     pkgs,
     ...
   }: let
-    bind = chord: dispatcher: {
-      _args = [chord (lib.generators.mkLuaInline dispatcher)];
-    };
-    exec = chord: command: bind chord "hl.dsp.exec_cmd(${lib.generators.toLua {} command})";
+    inherit (hyprland) bind exec;
     cycleLayout = step: ''
       function()
         local layouts = { "dwindle", "scrolling", "master" }
@@ -30,6 +28,12 @@
       fi
     '';
   in {
+    assertions = [
+      {
+        assertion = !config.wayland.windowManager.hyprland.enable || hyprland.isLua config;
+        message = "The desktop requires wayland.windowManager.hyprland.configType = \"lua\";";
+      }
+    ];
     wayland.windowManager.hyprland = {
       enable = lib.mkDefault true;
       configType = lib.mkDefault "lua";
@@ -88,8 +92,8 @@
             (bind "SUPER + ALT + Tab" ''hl.dsp.focus({ workspace = "m-1" })'')
             (bind "SUPER + SHIFT + Tab" ''hl.dsp.window.move({ workspace = "m+1", follow = true })'')
             (bind "SUPER + SHIFT + ALT + Tab" ''hl.dsp.window.move({ workspace = "m-1", follow = true })'')
-            {_args = ["SUPER + mouse:272" (lib.generators.mkLuaInline "hl.dsp.window.drag()") {mouse = true;}];}
-            {_args = ["SUPER + mouse:273" (lib.generators.mkLuaInline "hl.dsp.window.resize()") {mouse = true;}];}
+            (hyprland.bindWith {mouse = true;} "SUPER + mouse:272" "hl.dsp.window.drag()")
+            (hyprland.bindWith {mouse = true;} "SUPER + mouse:273" "hl.dsp.window.resize()")
           ]
           ++ lib.concatMap (number: let
             workspace = toString number;

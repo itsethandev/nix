@@ -4,6 +4,8 @@
 
 Start `nvim` for the home screen or `nvim .` for Oil. Press `Space` and pause for key hints.
 
+With Hyprland Lua and Ghostty enabled, `Super+Shift+N` opens Neovim in a plain terminal.
+
 ## Files and buffers
 
 | Keys | Action |

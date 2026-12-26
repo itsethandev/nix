@@ -1,4 +1,4 @@
-{
+{hyprland, ...}: {
   flake.modules.darwin.ghostty = {
     config,
     lib,
@@ -52,12 +52,14 @@
       };
     };
 
-    wayland.windowManager.hyprland.settings = lib.mkIf config.wayland.windowManager.hyprland.enable {
+    wayland.windowManager.hyprland.settings = lib.mkIf (hyprland.isLua config && config.programs.ghostty.package != null) {
       bind = lib.mkAfter (
-        [{_args = ["SUPER + SHIFT + Return" (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} (lib.getExe config.programs.ghostty.package)})")];}]
-        ++ lib.optional config.programs.herdr.enable {
-          _args = ["SUPER + SHIFT + ALT + Return" (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} (lib.escapeShellArgs [(lib.getExe config.programs.ghostty.package) "-e" (lib.getExe config.programs.herdr.package)])})")];
-        }
+        let
+          ghostty = lib.getExe config.programs.ghostty.package;
+        in
+          [(hyprland.exec "SUPER + SHIFT + Return" ghostty)]
+          ++ lib.optional (config.programs.herdr.enable && config.programs.herdr.package != null)
+          (hyprland.exec "SUPER + SHIFT + ALT + Return" (lib.escapeShellArgs [ghostty "-e" (lib.getExe config.programs.herdr.package)]))
       );
       window_rule = lib.mkAfter [
         {

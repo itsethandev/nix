@@ -1,4 +1,8 @@
-{inputs, ...}: {
+{
+  hyprland,
+  inputs,
+  ...
+}: {
   flake.modules.homeManager.gaming = {
     config,
     lib,
@@ -29,8 +33,8 @@
       }) ["initial_class" "initial_title"])
     gamingWindowPatterns;
   in {
-    wayland.windowManager.hyprland.settings = lib.mkIf config.wayland.windowManager.hyprland.enable {
-      bind = lib.mkAfter [{_args = ["SUPER + SHIFT + S" (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} (lib.getExe steam)})")];}];
+    wayland.windowManager.hyprland.settings = lib.mkIf (hyprland.isLua config) {
+      bind = lib.mkAfter [(hyprland.exec "SUPER + SHIFT + S" (lib.getExe steam))];
       window_rule = lib.mkMerge [
         (lib.mkOrder 1502 [
           {

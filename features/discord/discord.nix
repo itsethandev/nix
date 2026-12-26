@@ -1,4 +1,4 @@
-{
+{hyprland, ...}: {
   flake.modules.homeManager.discord = {
     config,
     lib,
@@ -6,12 +6,12 @@
     ...
   }: {
     home.packages = [pkgs.discord];
-    wayland.windowManager.hyprland.settings.bind = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && config.wayland.windowManager.hyprland.enable) (lib.mkAfter [
-      {_args = ["SUPER + SHIFT + D" (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua {} (lib.getExe pkgs.discord)})")];}
-      {_args = ["SUPER + CTRL + V" (lib.generators.mkLuaInline "hl.dsp.global(\"discord:discord-push-to-mute\")")];}
-      {_args = ["SUPER + CTRL + ALT + V" (lib.generators.mkLuaInline "hl.dsp.global(\"discord:discord-toggle-mute\")")];}
+    wayland.windowManager.hyprland.settings.bind = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && (hyprland.isLua config)) (lib.mkAfter [
+      (hyprland.exec "SUPER + SHIFT + D" (lib.getExe pkgs.discord))
+      (hyprland.bind "SUPER + CTRL + V" "hl.dsp.global(\"discord:discord-push-to-mute\")")
+      (hyprland.bind "SUPER + CTRL + ALT + V" "hl.dsp.global(\"discord:discord-toggle-mute\")")
     ]);
-    wayland.windowManager.hyprland.settings.window_rule = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && config.wayland.windowManager.hyprland.enable) (lib.mkOrder 1501 [
+    wayland.windowManager.hyprland.settings.window_rule = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && (hyprland.isLua config)) (lib.mkOrder 1501 [
       {
         name = "discord-popout";
         match.initial_title = "^Discord Popout$";
