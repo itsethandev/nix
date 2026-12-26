@@ -1,6 +1,6 @@
 # Ethan's Nix configuration
 
-This flake provides NixOS and macOS [deployments](hosts/README.md), reusable [modules](modules/README.md) and [development shells](shells/README.md).
+This flake provides NixOS and macOS [deployments](hosts/README.md), reusable [modules](features/README.md) and [development shells](shells/README.md).
 
 Enable `flakes` and `nix-command` in Nix. From the repository root, run `nix flake show` to inspect outputs or `nix develop .#js` to enter the JavaScript shell.
 

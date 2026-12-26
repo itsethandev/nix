@@ -66,12 +66,12 @@
     };
   };
 
-  outputs = inputs:
+  outputs = inputs: let
+    roots = [./features ./hosts ./shells ./infrastructure];
+    configurationTree = inputs.import-tree.filter (path: !(inputs.nixpkgs.lib.hasSuffix ".pkg.nix" path));
+  in
     inputs.flake-parts.lib.mkFlake {inherit inputs;} {
-      imports = [
-        (inputs.import-tree ./modules)
-        (inputs.import-tree ./hosts)
-        (inputs.import-tree ./shells)
-      ];
+      imports = [(configurationTree roots)];
+      _module.args = {inherit configurationTree roots;};
     };
 }

@@ -1,6 +1,6 @@
 # Hotkeys
 
-These are the standard Linux bindings. [macOS shortcuts](../modules/window-management-macos/README.md) follow them where practical.
+These are the standard Linux bindings. [macOS shortcuts](../features/window-management/README.md) follow them where practical.
 
 ## How hotkeys are laid out
 

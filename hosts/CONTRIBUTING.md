@@ -1,6 +1,6 @@
 # Change a deployment
 
-Start each host in `configuration.nix`. Export at least one deployment.
+Export one deployment per host.
 
 | Deployment | Matching system fragment | Optional home fragment |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Start each host in `configuration.nix`. Export at least one deployment.
 
 Import system modules into NixOS or nix-darwin. Import Home Manager modules separately for the users who need them.
 
-For example, [Turing](turing/configuration.nix) makes two decisions about recording:
+For example, [Turing](turing/system.nix) makes two decisions about recording:
 
 | Import | Effect |
 | --- | --- |

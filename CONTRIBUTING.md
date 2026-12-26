@@ -6,11 +6,22 @@ Read the Nix that controls the behavior you want to change.
 
 ## Place a change
 
-Put every Nix file except `flake.nix` under one of these roots. The flake imports each file automatically as a flake-parts module.
+Put every Nix file except `flake.nix` under one of these roots. The flake automatically imports all except `*.pkg.nix` as flake-parts modules.
 
-- [Features](modules/CONTRIBUTING.md) own reusable behavior.
+- [Features](features/CONTRIBUTING.md) own reusable behavior.
 - [Hosts](hosts/CONTRIBUTING.md) select features and supply deployment settings.
 - [Development shells](shells/CONTRIBUTING.md) provide project environments.
+- [Infrastructure](infrastructure/CONTRIBUTING.md) handles discovery, evaluation and checks.
+
+## Name files and directories
+
+Under `features/`, `hosts/` and `shells/`, each immediate Nix file or directory owns one feature, deployment or shell.
+
+- Start with a file. Use a directory for multiple files, assets or local guidance.
+- Match the export to the file stem or directory name: `shells/js.nix` exports `devShells.js`.
+- Nest implementation details inside their owner. Keep independent units directly under their root. Group them by topic in the README.
+- Name files by responsibility. No entry filename is required.
+- Keep private assets with their owner. Reserve `static/` for shared assets.
 
 ## Compose through native modules
 
@@ -20,11 +31,11 @@ Follow the [dendritic pattern](https://github.com/mightyiam/dendritic). A featur
 - Use native imports and module merging first. Add custom composition only when these cannot express a concrete deployment need.
 - Solve the underlying problem at the narrowest useful scope. For example, package a missing runtime dependency with the application that needs it.
 
-For example, [appearance-macos](modules/appearance-macos/module.nix) exports `flake.modules.darwin.appearance`. The export sets the class (`darwin`) and name (`appearance`).
+For example, [appearance.nix](features/appearance.nix) exports `flake.modules.darwin.appearance`. The export sets the class (`darwin`) and name (`appearance`).
 
 ## Write Nix
 
-- Use lowercase kebab-case for configuration paths: `steam-frame/module.nix`.
+- Use lowercase kebab-case for configuration paths: `steam-frame/steam-frame.nix`.
 - Use lower camelCase for options: `steamFrame.countryCode`.
 - Derive managed state from repository files and locked inputs. Avoid undeclared files, host detection and evaluation-time side effects.
 - Keep plaintext secrets outside the repository.
@@ -68,7 +79,7 @@ Use inline relative links with explicit filenames. When a file moves, appears or
 | Run checks on the current system | `nix flake check` |
 | Evaluate all platforms without building | `nix flake check --all-systems --no-build` |
 
-The [checks](modules/checks.nix) cover layout, documentation links, formatting and output contracts. They evaluate package and shell derivations.
+The [checks](infrastructure/checks.nix) cover layout, documentation links, formatting and output contracts. They evaluate package and shell derivations.
 
 ### What to verify separately
 
