@@ -12,13 +12,13 @@ Put every Nix file except `flake.nix` under one of these roots. The flake import
 - [Hosts](hosts/CONTRIBUTING.md) select features and supply deployment settings.
 - [Development shells](shells/CONTRIBUTING.md) provide project environments.
 
-## Organize modules
+## Compose through native modules
 
-Follow the [dendritic pattern](https://github.com/mightyiam/dendritic):
+Follow the [dendritic pattern](https://github.com/mightyiam/dendritic). A feature owns how a capability works. A host decides which machines and users receive it.
 
-- Group related settings, dependencies, shortcuts and package sources together.
-- Split files by responsibility when that makes changes easier to find.
-- Export modules through typed options. Check outputs across the whole directory.
+- Keep a feature's system and user implementations together. Export each through a typed option.
+- Use native imports and module merging first. Add custom composition only when these cannot express a concrete deployment need.
+- Solve the underlying problem at the narrowest useful scope. For example, package a missing runtime dependency with the application that needs it.
 
 For example, [appearance-macos](modules/appearance-macos/module.nix) exports `flake.modules.darwin.appearance`. The export sets the class (`darwin`) and name (`appearance`).
 
@@ -79,6 +79,7 @@ The [checks](modules/checks.nix) cover layout, documentation links, formatting a
 
 ## Write architecture checks
 
+- Automate rules that can be checked reliably. Leave judgments about cohesion and simplicity to review.
 - Test documented interfaces, types, ownership boundaries and conventions.
 - Discover directories dynamically. For example, check that each host exports a deployment without listing host names.
 - Keep expectations independent of selected features, packages, identities, hardware and settings.
