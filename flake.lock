@@ -320,11 +320,11 @@
     "its-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1798157561,
-        "narHash": "sha256-u9UWswlobnVWYvcHUhb8zuEkj96NcVTD0hhS6+7+/ak=",
+        "lastModified": 1798333092,
+        "narHash": "sha256-+emoCEB9/P8vTQYzv51iNQaeSKV7XBMMiBdi5MdqIu4=",
         "owner": "ItsEthanDev",
         "repo": "its-skills",
-        "rev": "6c30bbd65b14051dea441b761c89a30c1004f824",
+        "rev": "c2e67d94e01aa2decc53cb785c16e7b9195248bb",
         "type": "github"
       },
       "original": {
