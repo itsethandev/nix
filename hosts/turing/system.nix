@@ -114,13 +114,7 @@
       isNormalUser = true;
       extraGroups = ["networkmanager" "gamemode" "docker" "wheel" "input"];
       shell = system.config.programs.fish.package;
-      openssh.authorizedKeys.keyFiles = let
-        directory = ./ssh;
-        entries = builtins.readDir directory;
-      in
-        map (file: "${directory}/${file}") (builtins.filter
-          (file: entries.${file} == "regular" && lib.hasSuffix ".pub" file)
-          (builtins.attrNames entries));
+      openssh.authorizedKeys.keyFiles = lib.filesystem.listFilesRecursive ../../static/ssh;
     };
   };
 }

@@ -5,7 +5,7 @@
 Before reusing this configuration:
 
 - Check the filesystem UUIDs, fixed dual-monitor layout and Steam Frame adapter.
-- Review [authorized keys](ssh/). Every `.pub` file there authorizes SSH access to `ethan`.
+- Review the [shared authorized keys](../README.md#ssh-access).
 
 ## Access and backups
 

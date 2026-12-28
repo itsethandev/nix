@@ -7,7 +7,7 @@
     modules = [config.darwin.newton];
   };
 
-  darwin.newton = {
+  darwin.newton = {lib, ...}: {
     imports =
       [inputs.home-manager.darwinModules.home-manager]
       ++ (with config.flake.modules.darwin; [
@@ -39,7 +39,11 @@
       watchIdAuth = true;
     };
 
-    users.users.ethan.home = "/Users/ethan";
+    services.openssh.enable = true;
+    users.users.ethan = {
+      home = "/Users/ethan";
+      openssh.authorizedKeys.keyFiles = lib.filesystem.listFilesRecursive ../../static/ssh;
+    };
 
     system = {
       defaults = {
